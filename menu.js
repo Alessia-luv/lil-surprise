@@ -1,0 +1,320 @@
+const countdownContainer = document.getElementById("countdown-container");
+const secretLock = document.getElementById("secret-lock");
+const cdDays = document.getElementById("cd-days");
+const cdHours = document.getElementById("cd-hours");
+const cdMins = document.getElementById("cd-mins");
+const cdSecs = document.getElementById("cd-secs");
+
+const openNoteBtn = document.getElementById("open-note-btn");
+const closeNoteBtn = document.getElementById("close-note-btn");
+const noteSection = document.getElementById("note-section");
+const vipPass = document.getElementById("vip-pass");
+
+const envelopeContainer = document.getElementById("envelope-container");
+const envelopeClickable = document.getElementById("envelope-wrapper");
+const letter = document.getElementById("letter-container");
+const letterWindow = document.querySelector(".letter-window");
+const title = document.getElementById("letter-title");
+const yesBtn = document.getElementById("btn-yes");
+const noBtn = document.getElementById("btn-no");
+const buttons = document.getElementById("letter-buttons");
+const finalText = document.getElementById("final-text");
+const bgMusic = document.getElementById("bg-music");
+const musicToggle = document.getElementById("music-toggle");
+
+let isReadingNote = false;
+
+// --- APERTURA / CHIUSURA LETTERA COMPLEANNO [ ??? ] ---
+if (openNoteBtn && noteSection && closeNoteBtn) {
+  openNoteBtn.addEventListener("click", () => {
+    isReadingNote = true;
+    countdownContainer.style.display = "none";
+    noteSection.style.display = "flex";
+  });
+
+  closeNoteBtn.addEventListener("click", () => {
+    isReadingNote = false;
+    noteSection.style.display = "none";
+    countdownContainer.style.display = "flex";
+  });
+}
+
+// --- GESTIONE COUNTDOWN (1 Febbraio 2027 alle 22:00:00) ---
+const unlockDate = new Date(2027, 1, 1, 22, 0, 0).getTime();
+let timerInterval = null;
+
+function unlockSite() {
+  if (timerInterval) clearInterval(timerInterval);
+  isReadingNote = false;
+  if (countdownContainer) countdownContainer.style.display = "none";
+  if (noteSection) noteSection.style.display = "none";
+  envelopeContainer.style.display = "flex";
+}
+
+function updateCountdown() {
+  const now = new Date().getTime();
+  const distance = unlockDate - now;
+
+  if (distance <= 0) {
+    unlockSite();
+    return;
+  }
+
+  // Mostra il countdown solo se non sta leggendo la lettera
+  if (!isReadingNote) {
+    countdownContainer.style.display = "flex";
+  }
+  envelopeContainer.style.display = "none";
+
+  const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const mins = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+  const secs = Math.floor((distance % (1000 * 60)) / 1000);
+
+  cdDays.textContent = String(days).padStart(2, "0");
+  cdHours.textContent = String(hours).padStart(2, "0");
+  cdMins.textContent = String(mins).padStart(2, "0");
+  cdSecs.textContent = String(secs).padStart(2, "0");
+}
+
+updateCountdown();
+timerInterval = setInterval(updateCountdown, 1000);
+
+// Trucco per TE: 5 clic veloci sul lucchetto sbloccano subito il sito
+let lockClicks = 0;
+let lockResetTimer = null;
+if (secretLock) {
+  secretLock.addEventListener("click", () => {
+    lockClicks++;
+    clearTimeout(lockResetTimer);
+    lockResetTimer = setTimeout(() => { lockClicks = 0; }, 2000);
+
+    if (lockClicks >= 5) {
+      unlockSite();
+    }
+  });
+}
+
+// --- RESTO DEL SITO ---
+const catNeutral = document.getElementById("cat-neutral");
+const catSad = document.getElementById("cat-sad");
+const catLove = document.getElementById("cat-love");
+
+const preloadedMinionNo = document.getElementById("img-minion-no");
+const preloadedMinionSi = document.getElementById("img-minion-si");
+
+let fallbackInterval = null;
+let isMuted = false;
+
+function startFallbackMelody() {
+  const AudioCtx = window.AudioContext || window.webkitAudioContext;
+  if (!AudioCtx) return;
+  const ctx = new AudioCtx();
+  const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46];
+  let step = 0;
+
+  fallbackInterval = setInterval(() => {
+    if (isMuted) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.value = notes[step % notes.length];
+    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.42);
+    step++;
+  }, 450);
+}
+
+envelopeClickable.addEventListener("click", () => {
+  envelopeContainer.style.display = "none";
+  letter.style.display = "flex";
+  musicToggle.style.display = "block";
+
+  setTimeout(() => {
+    letterWindow.classList.add("open");
+  }, 50);
+
+  bgMusic.volume = 0.5;
+  bgMusic.play().catch(() => {
+    startFallbackMelody();
+  });
+});
+
+musicToggle.addEventListener("click", () => {
+  isMuted = !isMuted;
+  bgMusic.muted = isMuted;
+  musicToggle.textContent = isMuted ? "🔇" : "🔊";
+});
+
+function loadMinionPhoto(imgElement, fileName) {
+  let step = 0;
+  const htmlSrc = fileName === "minion"
+    ? (preloadedMinionNo ? preloadedMinionNo.src : "immagini/minion.png")
+    : (preloadedMinionSi ? preloadedMinionSi.src : "immagini/minions.png");
+
+  const paths = [
+    htmlSrc,
+    `immagini/${fileName}.png`,
+    `immagini/${fileName}.png.png`,
+    `${fileName}.png`
+  ];
+
+  imgElement.onerror = function () {
+    step++;
+    if (step < paths.length) {
+      this.src = paths[step];
+    } else {
+      this.onerror = null;
+    }
+  };
+
+  imgElement.src = paths[0];
+}
+
+function spawnMinion(fileName) {
+  const img = document.createElement("img");
+  img.classList.add("popup-minion");
+  loadMinionPhoto(img, fileName);
+
+  const imgSize = window.innerWidth <= 600 ? 68 : 110;
+  const margin = 15;
+  const screenW = window.innerWidth;
+  const screenH = window.innerHeight;
+
+  const box = letterWindow.getBoundingClientRect();
+  const safeLeft = box.left - imgSize - margin;
+  const safeRight = box.right + margin;
+  const safeTop = box.top - imgSize - margin;
+  const safeBottom = box.bottom + margin;
+
+  let x = margin;
+  let y = margin;
+  let foundValidSpot = false;
+
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const candidateX = Math.floor(Math.random() * Math.max(10, screenW - imgSize - margin * 2)) + margin;
+    const candidateY = Math.floor(Math.random() * Math.max(10, screenH - imgSize - margin * 2)) + margin;
+
+    const outsideHorizontal = candidateX < safeLeft || candidateX > safeRight;
+    const outsideVertical = candidateY < safeTop || candidateY > safeBottom;
+
+    if (outsideHorizontal || outsideVertical) {
+      x = candidateX;
+      y = candidateY;
+      foundValidSpot = true;
+      break;
+    }
+  }
+
+  if (!foundValidSpot) {
+    x = Math.floor(Math.random() * Math.max(10, screenW - imgSize - margin * 2)) + margin;
+    y = Math.random() < 0.5 ? margin : Math.max(margin, screenH - imgSize - margin);
+  }
+
+  img.style.left = `${x}px`;
+  img.style.top = `${y}px`;
+  document.body.appendChild(img);
+}
+
+const noPhrases = [
+  "Sicura? 🥺",
+  "Dai ripensaci...",
+  "Error 404",
+  "Sul serio?!",
+  "Non ho parole"
+];
+let noClickCount = 0;
+let yesScale = 1;
+
+noBtn.addEventListener("click", () => {
+  noClickCount++;
+
+  catNeutral.style.display = "none";
+  catSad.style.display = "inline-block";
+
+  const phraseIndex = Math.min(noClickCount - 1, noPhrases.length - 1);
+  noBtn.textContent = noPhrases[phraseIndex];
+
+  if (noClickCount >= 5) {
+    yesScale = 6.5;
+  } else {
+    yesScale += 0.45;
+  }
+  yesBtn.style.transform = `scale(${yesScale})`;
+
+  for (let i = 0; i < noClickCount; i++) {
+    setTimeout(() => {
+      spawnMinion("minion");
+    }, i * 90);
+  }
+});
+
+function launchCelebration() {
+  const shapes = ["🩶", "🩶", "🩵", "■", "✦"];
+  const colors = ["#64748b", "#94a3b8", "#5cc4ff", "#7dd3fc", "#475569"];
+
+  for (let i = 0; i < 65; i++) {
+    setTimeout(() => {
+      const piece = document.createElement("div");
+      piece.classList.add("confetti-piece");
+      piece.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+      piece.style.color = colors[Math.floor(Math.random() * colors.length)];
+      piece.style.left = Math.random() * 100 + "vw";
+      piece.style.fontSize = (Math.random() * 14 + 14) + "px";
+
+      const duration = Math.random() * 2 + 2.2;
+      piece.style.animationDuration = duration + "s";
+      document.body.appendChild(piece);
+
+      setTimeout(() => piece.remove(), duration * 1000);
+    }, i * 35);
+  }
+}
+
+yesBtn.addEventListener("click", () => {
+  title.textContent = "AURA FOLLE 🩶";
+
+  catNeutral.style.display = "none";
+  catSad.style.display = "none";
+  catLove.style.display = "inline-block";
+
+  const allMinions = document.querySelectorAll(".popup-minion");
+  if (allMinions.length > 0) {
+    allMinions.forEach((img) => {
+      loadMinionPhoto(img, "minions");
+    });
+  } else {
+    for (let i = 0; i < 6; i++) {
+      setTimeout(() => spawnMinion("minions"), i * 100);
+    }
+  }
+
+  buttons.style.display = "none";
+  finalText.style.display = "block";
+  if (vipPass) vipPass.style.display = "block";
+  launchCelebration();
+});
+// --- GENERATORE STELLINE PIXELATE SULLO SFONDO ---
+function createBackgroundStars() {
+  const starSymbols = ["✦", "✧", "⋆", "·"];
+  const starColors = ["#ffffff", "#5cc4ff", "#94a3b8", "#e0f2fe"];
+
+  for (let i = 0; i < 55; i++) {
+    const star = document.createElement("div");
+    star.classList.add("bg-star");
+    star.textContent = starSymbols[Math.floor(Math.random() * starSymbols.length)];
+    star.style.color = starColors[Math.floor(Math.random() * starColors.length)];
+    star.style.left = Math.random() * 100 + "vw";
+    star.style.top = Math.random() * 100 + "vh";
+    star.style.fontSize = (Math.random() * 16 + 15) + "px";
+    star.style.animationDuration = (Math.random() * 2.5 + 2) + "s";
+    star.style.animationDelay = (Math.random() * 3) + "s";
+    document.body.appendChild(star);
+  }
+}
+
+createBackgroundStars();
