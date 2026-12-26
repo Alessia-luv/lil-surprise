@@ -20,14 +20,14 @@ body {
 
 /* --- BARRA AUDIO + COMING SOON SEPARATI PER LIVELLO --- */
 .music-bar {
-  display: block; /* Nessun posizionamento o livello sul genitore */
+  display: block;
 }
 
 .coming-soon-tag {
   position: fixed;
   top: 28px;
-  right: 78px; /* Affiancata a sinistra del pulsante */
-  z-index: 1; /* Sotto ai Minion (che sono a z-index: 2) */
+  right: 78px;
+  z-index: 1;
   font-family: "Pixelify Sans", sans-serif;
   font-size: 0.85rem;
   font-weight: 700;
@@ -53,7 +53,7 @@ body {
   position: fixed;
   top: 18px;
   right: 18px;
-  z-index: 40; /* Sempre sopra ai Minion e sempre cliccabile */
+  z-index: 40;
   font-size: 1.3rem;
   background-color: #f8fafc;
   border: 3px solid #64748b;
@@ -69,7 +69,8 @@ body {
   transform: translateY(3px);
   box-shadow: 0 2px 0 #475569;
 }
-/* --- SCHERMATA 1: BUSTA --- */
+
+/* --- SCHERMATA 1: BUSTA + BOX BENVENUTO CRYSTAL PEARL --- */
 #envelope-container {
   display: flex;
   flex-direction: column;
@@ -85,20 +86,28 @@ body {
   min-width: 220px;
   min-height: 150px;
   animation: pulse 1.5s infinite ease-in-out;
-  filter: drop-shadow(0 8px 0 rgba(71, 85, 105, 0.25));
+  filter: drop-shadow(0 10px 0 rgba(71, 85, 105, 0.28)) drop-shadow(0 0 18px rgba(92, 196, 255, 0.3));
 }
 
-/* Box testo iniziale: bordo principale grigio, contorno azzurro */
 #envelope-container p {
   font-size: 1.45rem;
   font-weight: 700;
-  color: #334155;
-  background-color: #f8fafc;
-  padding: 14px 24px;
-  border-radius: 6px;
-  border: 4px solid #64748b; /* Grigio dominante */
-  outline: 4px solid #5cc4ff; /* Contorno azzurro */
-  box-shadow: 0 8px 0 #475569, 0 14px 24px rgba(71, 85, 105, 0.22);
+  color: #1e293b;
+  background-color: rgba(248, 250, 252, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.98) 0%, rgba(186, 230, 253, 0.45) 55%, transparent 85%),
+    linear-gradient(170deg, rgba(255, 255, 255, 0.94) 0%, rgba(241, 245, 249, 0.9) 100%);
+  padding: 16px 26px;
+  border-radius: 12px;
+  border: 4px solid #64748b;
+  outline: 4px solid #5cc4ff;
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.95),
+    0 8px 0 #475569,
+    0 16px 32px rgba(51, 65, 85, 0.22),
+    0 0 24px rgba(92, 196, 255, 0.28);
   cursor: default;
 }
 
@@ -114,7 +123,7 @@ body {
   100% { transform: scale(1); }
 }
 
-/* --- SCHERMATA 2: FINESTRA LETTERA ARCADE --- */
+/* --- SCHERMATA 2: FINESTRA LETTERA ARCADE (CRYSTAL PEARL GLASS) --- */
 #letter-container {
   display: none;
   justify-content: center;
@@ -125,17 +134,22 @@ body {
 }
 
 .letter-window {
-  background-color: #f8fafc;
-  background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px);
-  background-size: 16px 16px;
-  /* DOPPIO BORDO INVERTITO: GRIGIO PRINCIPALE + CONTORNO AZZURRO */
+  background-color: rgba(248, 250, 252, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(255, 255, 255, 0.98) 0%, rgba(186, 230, 253, 0.42) 48%, transparent 78%),
+    radial-gradient(ellipse at 50% 110%, rgba(92, 196, 255, 0.25) 0%, transparent 65%),
+    linear-gradient(170deg, rgba(255, 255, 255, 0.92) 0%, rgba(241, 245, 249, 0.88) 55%, rgba(226, 232, 240, 0.9) 100%);
   border: 5px solid #64748b;
-  outline: 5px solid #5cc4ff;
-  border-radius: 8px;
-  box-shadow: 
-    inset 0 0 0 3px #e2e8f0,
+  outline: 4px solid #5cc4ff;
+  border-radius: 14px;
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 8px rgba(148, 163, 184, 0.25),
     0 12px 0 #475569,
-    0 20px 35px rgba(71, 85, 105, 0.28);
+    0 24px 48px rgba(51, 65, 85, 0.24),
+    0 0 32px rgba(92, 196, 255, 0.32);
   padding: 52px 28px 34px 28px;
   width: 100%;
   max-width: 480px;
@@ -149,7 +163,6 @@ body {
   transition: transform 0.5s ease, opacity 0.5s ease;
 }
 
-/* Barra superiore grigio acciaio con accento azzurro */
 .letter-window::before {
   content: "🩶 VALENTINE QUEST          [ _ ] [ □ ] [ ♥ ]";
   position: absolute;
@@ -157,9 +170,10 @@ body {
   left: 0;
   right: 0;
   height: 32px;
-  background: linear-gradient(90deg, #475569, #64748b);
-  border-bottom: 4px solid #5cc4ff;
-  color: #f8fafc;
+  background: linear-gradient(90deg, #475569, #64748b, #475569);
+  border-bottom: 3px solid #5cc4ff;
+  border-radius: 9px 9px 0 0;
+  color: #ffffff;
   font-size: 0.92rem;
   font-weight: 700;
   letter-spacing: 0.5px;
@@ -177,33 +191,34 @@ body {
 
 #letter-title {
   font-size: 2rem;
-  color: #334155;
-  text-shadow: 2px 2px 0 #cbd5e1;
+  color: #1e293b;
+  text-shadow: 2px 2px 0 #ffffff, 0 0 12px rgba(92, 196, 255, 0.35);
 }
 
 .cat {
   width: 200px;
   max-width: 100%;
   height: auto;
-  border-radius: 8px;
+  border-radius: 10px;
   border: 4px solid #64748b;
-  outline: 3px solid #bae6fd;
-  background-color: #f1f5f9;
-  padding: 6px;
-  box-shadow: 0 5px 0 #94a3b8;
+  outline: 3px solid #5cc4ff;
+  background: radial-gradient(circle, #ffffff 0%, #e0f2fe 100%);
+  padding: 8px;
+  box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.9), 0 5px 0 #64748b;
   transition: width 0.4s ease;
   display: flex;
   justify-content: center;
   align-items: center;
 }
 
-.cat.final-cat {
-  width: 185px;
-}
 .cat svg {
   width: 100%;
   height: auto;
   display: block;
+}
+
+.cat.final-cat {
+  width: 185px;
 }
 
 /* --- PULSANTI ARCADE --- */
@@ -228,11 +243,11 @@ body {
 }
 
 .yes-btn {
-  background-color: #475569; /* Grigio intenso principale */
+  background-color: #475569;
   color: #ffffff;
   position: relative;
   z-index: 2;
-  outline: 3px solid #5cc4ff; /* Bagliore azzurro */
+  outline: 3px solid #5cc4ff;
   box-shadow: 0 5px 0 #1e293b;
   text-shadow: 1px 1px 0 #1e293b;
 }
@@ -258,17 +273,21 @@ body {
   background-color: #cbd5e1;
 }
 
-/* --- TESTO FINALE --- */
+/* --- TESTO FINALE CRYSTAL PEARL --- */
 .final-text {
   font-size: 1.35rem;
   line-height: 1.5;
-  background-color: #f1f5f9;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(241, 245, 249, 0.92) 100%);
   padding: 16px 22px;
   border-radius: 8px;
   border: 3px solid #64748b;
   outline: 3px solid #5cc4ff;
-  box-shadow: 0 5px 0 #475569;
+  box-shadow: inset 0 1px 0 #ffffff, 0 5px 0 #475569;
   color: #1e293b;
+}
+
+.final-text strong {
+  color: #0284c7;
 }
 
 /* --- CORNICI DOPPIO BORDO INVERTITO PER I MINION --- */
@@ -278,7 +297,6 @@ body {
   height: 112px;
   object-fit: cover;
   border-radius: 6px;
-  /* Bordo principale grigio + contorno esterno azzurro */
   border: 4px solid #64748b;
   outline: 4px solid #5cc4ff;
   box-shadow: 
@@ -316,68 +334,7 @@ body {
   85% { opacity: 1; }
   100% { transform: translateY(110vh) rotate(540deg); opacity: 0; }
 }
-
-/* --- OTTIMIZZAZIONE SOLO PER TELEFONO (su PC non cambia nulla) --- */
-@media (max-width: 600px) {
-  .letter-window {
-    padding: 42px 14px 20px 14px;
-    max-width: 92vw;
-    gap: 14px;
-  }
-
-  .letter-window::before {
-    font-size: 0.72rem;
-    padding: 0 8px;
-  }
-
-  #letter-title {
-    font-size: 1.45rem;
-  }
-
-  .cat {
-    width: 145px;
-  }
-
-  .cat svg {
-    width: 130px;
-    height: auto;
-  }
-
-  .buttons {
-    gap: 12px;
-    flex-wrap: nowrap; /* Tiene YES! e No affiancati senza farli saltare */
-  }
-
-  .btn {
-    font-size: 1rem;
-    padding: 9px 14px;
-  }
-
-  .no-btn {
-    white-space: nowrap; /* Impedisce alla scritta del No di andare su due righe */
-    font-size: 0.92rem;
-  }
-
-  #envelope-container p {
-    font-size: 1.15rem;
-    padding: 10px 14px;
-    max-width: 90vw;
-  }
-
-  .final-text {
-    font-size: 1.1rem;
-    padding: 12px 14px;
-  }
-
-  .popup-minion {
-    width: 68px;
-    height: 68px;
-    border-width: 3px;
-    outline-width: 3px;
-  }
-}
-
-/* --- SCHERMATA COUNTDOWN COMPLEANNO --- */
+/* --- SCHERMATA COUNTDOWN COMPLEANNO (CRYSTAL PEARL GLASS) --- */
 #countdown-container {
   display: flex;
   justify-content: center;
@@ -388,16 +345,22 @@ body {
 }
 
 .countdown-window {
-  background-color: #f8fafc;
-  background-image: radial-gradient(#cbd5e1 1.5px, transparent 1.5px);
-  background-size: 16px 16px;
+  background-color: rgba(248, 250, 252, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  background-image:
+    radial-gradient(ellipse at 50% -10%, rgba(255, 255, 255, 0.98) 0%, rgba(186, 230, 253, 0.42) 48%, transparent 78%),
+    radial-gradient(ellipse at 50% 110%, rgba(92, 196, 255, 0.25) 0%, transparent 65%),
+    linear-gradient(170deg, rgba(255, 255, 255, 0.92) 0%, rgba(241, 245, 249, 0.88) 55%, rgba(226, 232, 240, 0.9) 100%);
   border: 5px solid #64748b;
-  outline: 5px solid #5cc4ff;
-  border-radius: 8px;
+  outline: 4px solid #5cc4ff;
+  border-radius: 14px;
   box-shadow:
-    inset 0 0 0 3px #e2e8f0,
+    inset 0 2px 1px rgba(255, 255, 255, 0.95),
+    inset 0 -3px 8px rgba(148, 163, 184, 0.25),
     0 12px 0 #475569,
-    0 20px 35px rgba(71, 85, 105, 0.28);
+    0 24px 48px rgba(51, 65, 85, 0.24),
+    0 0 32px rgba(92, 196, 255, 0.32);
   padding: 52px 26px 32px 26px;
   width: 100%;
   max-width: 480px;
@@ -415,11 +378,13 @@ body {
   left: 0;
   right: 0;
   height: 32px;
-  background: linear-gradient(90deg, #475569, #64748b);
-  border-bottom: 4px solid #5cc4ff;
-  color: #f8fafc;
+  background: linear-gradient(90deg, #475569, #64748b, #475569);
+  border-bottom: 3px solid #5cc4ff;
+  border-radius: 9px 9px 0 0;
+  color: #ffffff;
   font-size: 0.9rem;
   font-weight: 700;
+  text-shadow: 1px 1px 0 #1e293b;
   display: flex;
   align-items: center;
   padding: 0 12px;
@@ -427,18 +392,20 @@ body {
 
 #secret-lock {
   cursor: pointer;
+  filter: drop-shadow(0 0 10px rgba(92, 196, 255, 0.35));
   animation: pulse 1.8s infinite ease-in-out;
 }
 
 .countdown-title {
   font-size: 1.8rem;
-  color: #334155;
-  text-shadow: 2px 2px 0 #cbd5e1;
+  color: #1e293b;
+  text-shadow: 2px 2px 0 #ffffff, 0 0 12px rgba(92, 196, 255, 0.35);
 }
 
 .countdown-sub {
   font-size: 1.15rem;
   color: #475569;
+  font-weight: 500;
   line-height: 1.4;
 }
 
@@ -451,14 +418,14 @@ body {
 }
 
 .timer-box {
-  background-color: #475569;
+  background: linear-gradient(180deg, #475569 0%, #334155 100%);
   color: #ffffff;
   border: 3px solid #1e293b;
   outline: 3px solid #5cc4ff;
   border-radius: 8px;
   padding: 12px 10px;
   min-width: 76px;
-  box-shadow: 0 5px 0 #1e293b;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 5px 0 #1e293b;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -468,6 +435,7 @@ body {
   font-size: 1.85rem;
   font-weight: 700;
   color: #bae6fd;
+  text-shadow: 0 0 10px rgba(92, 196, 255, 0.45);
 }
 
 .timer-box small {
@@ -477,41 +445,21 @@ body {
   margin-top: 2px;
 }
 
-@media (max-width: 600px) {
-  .countdown-window {
-    padding: 46px 14px 24px 14px;
-    max-width: 92vw;
-  }
-  .countdown-window::before {
-    font-size: 0.72rem;
-  }
-  .countdown-title {
-    font-size: 1.45rem;
-  }
-  .timer-grid {
-    gap: 8px;
-  }
-  .timer-box {
-    min-width: 64px;
-    padding: 10px 6px;
-  }
-  .timer-box span {
-    font-size: 1.45rem;
-  }
-}
 /* --- CONTENITORE "...nel frattempo" + TASTO [ ??? ] IN BASSO A DESTRA --- */
 .mystery-wrapper {
   position: fixed;
   bottom: 18px;
-  right: 18px; /* Riportato a destra */
+  right: 18px;
   z-index: 35;
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-/* Stesso identico stile di .coming-soon-tag + freccia azzurra */
 .meanwhile-text {
+  margin: 0;
+  padding-top: 2px;
+  line-height: 1;
   font-family: "Pixelify Sans", sans-serif;
   font-size: 0.85rem;
   font-weight: 700;
@@ -534,6 +482,7 @@ body {
 }
 
 .mystery-btn {
+  margin: 0;
   position: relative;
   font-family: "Pixelify Sans", sans-serif;
   font-size: 0.85rem;
@@ -558,7 +507,6 @@ body {
   box-shadow: 0 3px 0 #475569;
   transform: scale(1.06);
 }
-
 
 /* --- SEZIONE LETTERA AL POSTO DEL COUNTDOWN --- */
 .note-section {
@@ -596,12 +544,13 @@ body {
 }
 
 .paper-sheet {
-  background-color: #fffefb; /* Bianco carta puro e caldo */
-  background-image: none; /* Niente righe */
+  background-color: #fffefb;
+  background-image: none;
   width: 100%;
-  min-height: 460px; /* Foglio più lungo ed elegante */
+  min-height: 460px;
   max-height: 78vh;
   overflow-y: auto;
+  scrollbar-width: none;
   padding: 36px 34px 30px 34px;
   border-radius: 6px;
   border: 3px solid #94a3b8;
@@ -611,9 +560,6 @@ body {
   flex-direction: column;
   justify-content: space-between;
   animation: popIn 0.3s ease-out forwards;
-}
-.paper-sheet {
-  scrollbar-width: none;
 }
 
 .paper-sheet::-webkit-scrollbar {
@@ -643,7 +589,6 @@ body {
   margin-bottom: 18px;
 }
 
-/* Firma piccola ed elegante in basso a destra */
 .handwritten-sign {
   margin-top: auto;
   padding-top: 24px;
@@ -655,14 +600,14 @@ body {
   line-height: 1.3;
 }
 
-/* --- SCHEDA DETTAGLI SERATA --- */
+/* --- SCHEDA DETTAGLI SERATA (2 RIGHE CLEAN CRYSTAL PEARL) --- */
 .vip-pass {
   width: 100%;
-  background-color: #ffffff;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(241, 245, 249, 0.92) 100%);
   border: 3px solid #64748b;
   outline: 3px solid #5cc4ff;
   border-radius: 8px;
-  box-shadow: 0 6px 0 #475569;
+  box-shadow: inset 0 1px 0 #ffffff, 0 5px 0 #475569;
   margin-top: 4px;
   animation: popIn 0.4s ease-out forwards;
 }
@@ -679,7 +624,7 @@ body {
 .vip-row {
   display: flex;
   justify-content: space-between;
-  border-bottom: 1px dotted #cbd5e1;
+  border-bottom: 1px dotted #94a3b8;
   padding-bottom: 4px;
 }
 
@@ -689,71 +634,16 @@ body {
 }
 
 .vip-row strong {
-  color: #2b86c5;
+  color: #0284c7;
 }
 
-
-@media (max-width: 600px) {
-  .note-section {
-    max-width: 92vw;
-  }
-  .paper-sheet {
-    min-height: 410px;
-    padding: 26px 20px 22px 20px;
-  }
-  .handwritten-text {
-    font-size: 1.4rem;
-  }
-  .handwritten-sign {
-    font-size: 1.1rem;
-  }
-  .vip-body {
-    font-size: 0.85rem;
-  }
-  .mystery-btn {
-    bottom: 14px;
-    right: 14px;
-    font-size: 0.78rem;
-    padding: 5px 9px;
-    opacity: 0.85;
-  }
-  .letter-window {
-    padding: 38px 14px 16px 14px;
-    gap: 10px;
-  }
-
-  .cat.final-cat {
-    width: 115px;
-  }
-
-  .cat.final-cat svg {
-    width: 105px;
-    height: auto;
-  }
-
-  .final-text {
-    font-size: 0.98rem;
-    padding: 10px 12px;
-  }
-
-  .vip-body {
-    padding: 8px 12px;
-    gap: 5px;
-    font-size: 0.82rem;
-  }
-
-  .popup-minion {
-    width: 60px;
-    height: 60px;
-  }
-}
-/* --- STELLE LUMINOSE PIXEL-ART + STELLE CADENTI --- */
+/* --- STELLE LUMINOSE PIXEL-ART + COMETE --- */
 .bg-star {
   position: fixed;
   pointer-events: none;
   z-index: 1;
   user-select: none;
-  opacity: 0; /* Parte invisibile così non lascia ombre */
+  opacity: 0;
   filter: drop-shadow(0 0 4px rgba(92, 196, 255, 0.75));
   animation: twinkleStar infinite ease-in-out;
 }
@@ -769,36 +659,6 @@ body {
   }
 }
 
-.shooting-star {
-  position: fixed;
-  width: 135px;
-  height: 2.5px;
-  border-radius: 999px;
-  pointer-events: none;
-  z-index: 1;
-  opacity: 0;
-}
-
-/* Stella cadente da destra verso sinistra (fuori schermo -> fuori schermo) */
-.shooting-star.from-right {
-  background: linear-gradient(90deg, #ffffff 0%, #bae6fd 25%, #5cc4ff 55%, transparent 100%);
-  filter: drop-shadow(0 0 6px #5cc4ff);
-  animation: shootFromRight 2.8s linear forwards;
-}
-
-.shooting-star.from-right::before {
-  content: "";
-  position: absolute;
-  left: -2px;
-  top: -2.5px;
-  width: 7px;
-  height: 7px;
-  background-color: #ffffff;
-  border-radius: 50%;
-  box-shadow: 0 0 10px #ffffff, 0 0 18px #5cc4ff, 0 0 26px #38bdf8;
-}
-
-/* --- COMETE CON TRAIETTORIA E ANGOLO ALLINEATI --- */
 .comet-wrapper {
   position: fixed;
   top: 0;
@@ -813,4 +673,107 @@ body {
   display: block;
   overflow: visible;
   filter: drop-shadow(0 0 6px rgba(92, 196, 255, 0.85));
+}
+
+/* --- OTTIMIZZAZIONE COMPLETA PER TELEFONO --- */
+@media (max-width: 600px) {
+  .countdown-window {
+    padding: 46px 14px 24px 14px;
+    max-width: 92vw;
+  }
+  .countdown-window::before {
+    font-size: 0.72rem;
+  }
+  .countdown-title {
+    font-size: 1.45rem;
+  }
+  .timer-grid {
+    gap: 8px;
+  }
+  .timer-box {
+    min-width: 64px;
+    padding: 10px 6px;
+  }
+  .timer-box span {
+    font-size: 1.45rem;
+  }
+  .note-section {
+    max-width: 92vw;
+  }
+  .paper-sheet {
+    min-height: 410px;
+    padding: 26px 20px 22px 20px;
+  }
+  .handwritten-text {
+    font-size: 1.4rem;
+  }
+  .handwritten-sign {
+    font-size: 1.1rem;
+  }
+  .mystery-wrapper {
+    bottom: 14px;
+    right: 14px;
+    gap: 6px;
+  }
+  .meanwhile-text {
+    font-size: 0.78rem;
+  }
+  .mystery-btn {
+    font-size: 0.78rem;
+    padding: 5px 9px;
+  }
+  .letter-window {
+    padding: 38px 14px 16px 14px;
+    max-width: 92vw;
+    gap: 10px;
+  }
+  .letter-window::before {
+    font-size: 0.72rem;
+    padding: 0 8px;
+  }
+  #letter-title {
+    font-size: 1.45rem;
+  }
+  .cat {
+    width: 145px;
+  }
+  .cat svg {
+    width: 100%;
+    height: auto;
+  }
+  .cat.final-cat {
+    width: 115px;
+  }
+  .buttons {
+    gap: 12px;
+    flex-wrap: nowrap;
+  }
+  .btn {
+    font-size: 1rem;
+    padding: 9px 14px;
+  }
+  .no-btn {
+    white-space: nowrap;
+    font-size: 0.92rem;
+  }
+  #envelope-container p {
+    font-size: 1.15rem;
+    padding: 10px 14px;
+    max-width: 90vw;
+  }
+  .final-text {
+    font-size: 0.98rem;
+    padding: 10px 12px;
+  }
+  .vip-body {
+    padding: 8px 12px;
+    gap: 5px;
+    font-size: 0.85rem;
+  }
+  .popup-minion {
+    width: 54px;
+    height: 54px;
+    border-width: 3px;
+    outline-width: 3px;
+  }
 }

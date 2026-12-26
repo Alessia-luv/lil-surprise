@@ -289,28 +289,64 @@ yesBtn.addEventListener("click", () => {
   if (vipPass) vipPass.style.display = "block";
 
   setTimeout(() => {
-    const allMinions = document.querySelectorAll(".popup-minion");
+    const allMinions = Array.from(document.querySelectorAll(".popup-minion"));
     const box = letterWindow.getBoundingClientRect();
     const isMobile = window.innerWidth <= 600;
-    const imgSize = isMobile ? 60 : 110;
-    const margin = 10;
+    const imgSize = isMobile ? 54 : 110;
+    const margin = 8;
 
     if (allMinions.length > 0) {
-      allMinions.forEach((img, index) => {
+      // Su telefono tiene al massimo 10 Minion ben distanziati per non affollare lo schermo
+      if (isMobile && allMinions.length > 10) {
+        allMinions.slice(10).forEach((extra) => extra.remove());
+      }
+
+      const activeMinions = isMobile ? allMinions.slice(0, 10) : allMinions;
+      const placedCoords = [];
+
+      activeMinions.forEach((img, index) => {
         loadMinionPhoto(img, "minions");
         if (isMobile) {
-          const inTopZone = index % 2 === 0 && box.top > imgSize + margin;
-          const maxX = Math.max(margin, window.innerWidth - imgSize - margin);
-          img.style.left = `${Math.floor(Math.random() * maxX)}px`;
+          let bestX = margin;
+          let bestY = margin;
+          let foundSpot = false;
 
-          if (inTopZone) {
-            const maxTopY = Math.max(margin, box.top - imgSize - 6);
-            img.style.top = `${Math.floor(Math.random() * maxTopY)}px`;
-          } else {
-            const minBottomY = Math.min(window.innerHeight - imgSize - margin, box.bottom + 6);
-            const rangeY = Math.max(0, window.innerHeight - imgSize - margin - minBottomY);
-            img.style.top = `${Math.floor(minBottomY + Math.random() * rangeY)}px`;
+          const spaceTop = box.top - imgSize - margin;
+          const spaceBottom = window.innerHeight - box.bottom - imgSize - margin;
+
+          for (let attempt = 0; attempt < 50; attempt++) {
+            const useTop = (index % 2 === 0 && spaceTop > margin) || spaceBottom <= margin;
+            const maxX = Math.max(margin, window.innerWidth - imgSize - margin * 2);
+            const candX = Math.floor(Math.random() * maxX) + margin;
+            let candY = margin;
+
+            if (useTop && spaceTop > margin) {
+              candY = Math.floor(Math.random() * (spaceTop - margin + 1)) + margin;
+            } else if (spaceBottom > 0) {
+              candY = Math.floor(box.bottom + 6 + Math.random() * spaceBottom);
+            }
+
+            // Controlla che non sia troppo attaccato a un altro Minion già piazzato
+            const tooClose = placedCoords.some(
+              (p) => Math.abs(p.x - candX) < imgSize * 0.72 && Math.abs(p.y - candY) < imgSize * 0.72
+            );
+
+            if (!tooClose) {
+              bestX = candX;
+              bestY = candY;
+              foundSpot = true;
+              break;
+            }
           }
+
+          if (!foundSpot) {
+            bestX = ((index * (imgSize + 10)) % Math.max(imgSize, window.innerWidth - imgSize - margin)) + margin;
+            bestY = index % 2 === 0 ? margin : Math.min(window.innerHeight - imgSize - margin, box.bottom + 8);
+          }
+
+          placedCoords.push({ x: bestX, y: bestY });
+          img.style.left = `${bestX}px`;
+          img.style.top = `${bestY}px`;
         }
       });
     } else {
@@ -319,6 +355,7 @@ yesBtn.addEventListener("click", () => {
       }
     }
   }, 60);
+
 
   launchCelebration();
 });
