@@ -54,7 +54,16 @@
   </div>
 
   <!-- Pulsante Audio -->
-  <button id="music-toggle" class="music-btn" style="display: none;" title="Attiva/Disattiva musica">🔊</button>
+   <!-- Pulsante Audio + Targhetta Coming Soon -->
+  <div id="music-bar" class="music-bar" style="display: none;">
+    <span class="coming-soon-tag">COMING SOON 🎵</span>
+    <button id="music-toggle" class="music-btn" title="Attiva/Disattiva musica">🔊</button>
+  </div>
+
+  <!-- Canzone di sottofondo -->
+  <audio id="bg-music" loop>
+    <source src="immagini/canzone.mp3" type="audio/mpeg" />
+  </audio>
 
   <!-- Canzone di sottofondo -->
   <audio id="bg-music" loop>
