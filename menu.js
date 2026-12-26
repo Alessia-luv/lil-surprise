@@ -323,23 +323,106 @@ yesBtn.addEventListener("click", () => {
   launchCelebration();
 });
 
-// --- GENERATORE STELLINE PIXELATE SULLO SFONDO ---
+// --- STELLE LUMINOSE PIXEL-ART + STELLE CADENTI ---
 function createBackgroundStars() {
-  const starSymbols = ["✦", "✧", "⋆", "·"];
-  const starColors = ["#ffffff", "#5cc4ff", "#94a3b8", "#e0f2fe"];
+  const starColors = ["#ffffff", "#5cc4ff", "#bae6fd", "#94a3b8"];
+  const cols = 8;
+  const rows = 6;
+  const cellW = 100 / cols;
+  const cellH = 100 / rows;
 
-  for (let i = 0; i < 55; i++) {
-    const star = document.createElement("div");
-    star.classList.add("bg-star");
-    star.textContent = starSymbols[Math.floor(Math.random() * starSymbols.length)];
-    star.style.color = starColors[Math.floor(Math.random() * starColors.length)];
-    star.style.left = Math.random() * 100 + "vw";
-    star.style.top = Math.random() * 100 + "vh";
-    star.style.fontSize = (Math.random() * 16 + 15) + "px";
-    star.style.animationDuration = (Math.random() * 2.5 + 2) + "s";
-    star.style.animationDelay = (Math.random() * 3) + "s";
-    document.body.appendChild(star);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const star = document.createElement("div");
+      star.classList.add("bg-star");
+
+      const size = Math.floor(Math.random() * 12 + 10);
+      const color = starColors[Math.floor(Math.random() * starColors.length)];
+
+      star.innerHTML = `
+        <svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none">
+          <path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z" fill="${color}"/>
+        </svg>
+      `;
+
+      // Posizione casuale ma vincolata dentro la propria cella (zero grappoli!)
+      const leftPos = c * cellW + (Math.random() * 0.7 + 0.15) * cellW;
+      const topPos = r * cellH + (Math.random() * 0.7 + 0.15) * cellH;
+
+      star.style.left = leftPos + "vw";
+      star.style.top = topPos + "vh";
+      star.style.animationDuration = (Math.random() * 2.5 + 2.2) + "s";
+      star.style.animationDelay = (Math.random() * 3) + "s";
+      document.body.appendChild(star);
+    }
   }
 }
 
+function spawnShootingStar() {
+  const comet = document.createElement("div");
+  comet.classList.add("comet-wrapper");
+
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const fromRight = Math.random() < 0.5;
+
+  // Punto di partenza e arrivo ben fuori dallo schermo
+  const startX = fromRight ? w + 180 : -180;
+  const endX = fromRight ? -180 : w + 180;
+  const startY = Math.random() * (h * 0.45) - 40;
+  const endY = startY + (Math.random() * (h * 0.35) + h * 0.2);
+
+  // Calcola l'angolo ESATTO della traiettoria (la punta guarda sempre avanti!)
+  const deltaX = endX - startX;
+  const deltaY = endY - startY;
+  const angleDeg = Math.atan2(deltaY, deltaX) * (180 / Math.PI);
+
+  // Disegno SVG vero della cometa: testa brillante + coda affusolata a punta + scintille
+  const uid = Math.floor(Math.random() * 100000);
+  comet.innerHTML = `
+    <svg class="comet-svg" width="160" height="24" viewBox="0 0 160 24">
+      <defs>
+        <linearGradient id="tailGrad-${uid}" x1="100%" y1="50%" x2="0%" y2="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+          <stop offset="22%" stop-color="#bae6fd" stop-opacity="0.85" />
+          <stop offset="60%" stop-color="#5cc4ff" stop-opacity="0.35" />
+          <stop offset="100%" stop-color="#5cc4ff" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      <!-- Scia affusolata a punta (da sinistra x=0 fino alla testa x=148) -->
+      <polygon points="0,12 148,7.5 152,12 148,16.5" fill="url(#tailGrad-${uid})" />
+      <!-- Scintille lungo la coda -->
+      <circle cx="95" cy="6" r="1.4" fill="#e0f2fe" opacity="0.8" />
+      <circle cx="68" cy="17" r="1.2" fill="#bae6fd" opacity="0.6" />
+      <circle cx="118" cy="16" r="1.5" fill="#ffffff" opacity="0.85" />
+      <!-- Nucleo luminoso della cometa in punta (x=148, y=12) -->
+      <circle cx="148" cy="12" r="5" fill="#5cc4ff" opacity="0.45" />
+      <circle cx="148" cy="12" r="3" fill="#ffffff" />
+      <!-- Brillio a 4 punte sulla testa -->
+      <path d="M148 4 L149.3 10.7 L156 12 L149.3 13.3 L148 20 L146.7 13.3 L140 12 L146.7 10.7 Z" fill="#ffffff" />
+    </svg>
+  `;
+
+  document.body.appendChild(comet);
+
+  // Animazione fluida sincronizzata con l'angolo reale della traiettoria
+  const duration = 2900;
+  const anim = comet.animate(
+    [
+      { transform: `translate(${startX}px, ${startY}px) rotate(${angleDeg}deg)`, opacity: 0 },
+      { transform: `translate(${startX + deltaX * 0.12}px, ${startY + deltaY * 0.12}px) rotate(${angleDeg}deg)`, opacity: 1, offset: 0.12 },
+      { transform: `translate(${startX + deltaX * 0.88}px, ${startY + deltaY * 0.88}px) rotate(${angleDeg}deg)`, opacity: 1, offset: 0.88 },
+      { transform: `translate(${endX}px, ${endY}px) rotate(${angleDeg}deg)`, opacity: 0 }
+    ],
+    {
+      duration: duration,
+      easing: "linear",
+      fill: "forwards"
+    }
+  );
+
+  anim.onfinish = () => comet.remove();
+}
+
 createBackgroundStars();
+setInterval(spawnShootingStar, 4200); // Una stella cadente ogni 4.2 secondi
