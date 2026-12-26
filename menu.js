@@ -20,6 +20,7 @@ const noBtn = document.getElementById("btn-no");
 const buttons = document.getElementById("letter-buttons");
 const finalText = document.getElementById("final-text");
 const bgMusic = document.getElementById("bg-music");
+const musicBar = document.getElementById("music-bar");
 const musicToggle = document.getElementById("music-toggle");
 
 let isReadingNote = false;
@@ -60,7 +61,6 @@ function updateCountdown() {
     return;
   }
 
-  // Mostra il countdown solo se non sta leggendo la lettera
   if (!isReadingNote) {
     countdownContainer.style.display = "flex";
   }
@@ -132,6 +132,7 @@ function startFallbackMelody() {
 envelopeClickable.addEventListener("click", () => {
   envelopeContainer.style.display = "none";
   letter.style.display = "flex";
+  if (musicBar) musicBar.style.display = "flex";
   musicToggle.style.display = "block";
 
   setTimeout(() => {
@@ -180,7 +181,7 @@ function spawnMinion(fileName) {
   img.classList.add("popup-minion");
   loadMinionPhoto(img, fileName);
 
-  const imgSize = window.innerWidth <= 600 ? 68 : 110;
+  const imgSize = window.innerWidth <= 600 ? 60 : 110;
   const margin = 15;
   const screenW = window.innerWidth;
   const screenH = window.innerHeight;
@@ -276,28 +277,52 @@ function launchCelebration() {
 }
 
 yesBtn.addEventListener("click", () => {
-  title.textContent = "AURA FOLLE 🩶";
+  title.textContent = "LESSSSGOOOOO! 🩶";
 
   catNeutral.style.display = "none";
   catSad.style.display = "none";
   catLove.style.display = "inline-block";
-
-  const allMinions = document.querySelectorAll(".popup-minion");
-  if (allMinions.length > 0) {
-    allMinions.forEach((img) => {
-      loadMinionPhoto(img, "minions");
-    });
-  } else {
-    for (let i = 0; i < 6; i++) {
-      setTimeout(() => spawnMinion("minions"), i * 100);
-    }
-  }
+  document.getElementById("cat-stage").classList.add("final-cat");
 
   buttons.style.display = "none";
   finalText.style.display = "block";
   if (vipPass) vipPass.style.display = "block";
+
+  setTimeout(() => {
+    const allMinions = document.querySelectorAll(".popup-minion");
+    const box = letterWindow.getBoundingClientRect();
+    const isMobile = window.innerWidth <= 600;
+    const imgSize = isMobile ? 60 : 110;
+    const margin = 10;
+
+    if (allMinions.length > 0) {
+      allMinions.forEach((img, index) => {
+        loadMinionPhoto(img, "minions");
+        if (isMobile) {
+          const inTopZone = index % 2 === 0 && box.top > imgSize + margin;
+          const maxX = Math.max(margin, window.innerWidth - imgSize - margin);
+          img.style.left = `${Math.floor(Math.random() * maxX)}px`;
+
+          if (inTopZone) {
+            const maxTopY = Math.max(margin, box.top - imgSize - 6);
+            img.style.top = `${Math.floor(Math.random() * maxTopY)}px`;
+          } else {
+            const minBottomY = Math.min(window.innerHeight - imgSize - margin, box.bottom + 6);
+            const rangeY = Math.max(0, window.innerHeight - imgSize - margin - minBottomY);
+            img.style.top = `${Math.floor(minBottomY + Math.random() * rangeY)}px`;
+          }
+        }
+      });
+    } else {
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => spawnMinion("minions"), i * 100);
+      }
+    }
+  }, 60);
+
   launchCelebration();
 });
+
 // --- GENERATORE STELLINE PIXELATE SULLO SFONDO ---
 function createBackgroundStars() {
   const starSymbols = ["✦", "✧", "⋆", "·"];
