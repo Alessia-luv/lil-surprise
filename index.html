@@ -4,11 +4,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>;3</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHBhdGggZD0iTTMyIDU2IEMxNCA0MCA0IDI4IDE2IDE2IEMyNCA4IDMyIDE4IDMyIDE4IEMzMiAxOCA0MCA4IDQ4IDE2IEM2MCAyOCA1MCA0MCAzMiA1NiBaIiBmaWxsPSIjOTRhM2I4IiBzdHJva2U9IiM0NzU1NjkiIHN0cm9rZS13aWR0aD0iNCIvPjwvc3ZnPg==" />
-  <link rel="preconnect" href="https://googleapis.com" />
-  <link rel="preconnect" href="https://gstatic.com" crossorigin />
-  <link href="https://googleapis.com" rel="stylesheet" />
-  <link href="https://googleapis.com" rel="stylesheet" />
-  <link rel="stylesheet" href="stile.css" />
+  <link rel="stylesheet" href="stile.css?v=5" />
 </head>
 <body>
 
@@ -69,23 +65,24 @@
     </div>
   </div>
 
-  <!-- Controlli Audio rapidi in alto a destra (senza Coming Soon) -->
-   <!-- Controlli Audio rapidi + Titolo canzone scorrevole (sotto ai Minion) -->
-    <!-- Controlli Audio rapidi + Titolo canzone scorrevole -->
+  <!-- Controlli Audio rapidi + Ticker scorrevole con barrette animate -->
   <div id="music-controls" class="music-controls" style="display: none;">
-    <div id="top-song-ticker" class="top-song-ticker">
-      <span id="top-song-text">🎵 Fuck Love</span>
+        <div id="top-song-ticker" class="top-song-ticker">
+      <div class="ticker-track">
+        <div class="eq-bars eq-mini" id="top-eq-bars">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <span id="top-song-text">Fuck Love</span>
+      </div>
     </div>
     <button type="button" id="open-jukebox-top" class="music-btn" title="Apri playlist">🎵</button>
     <button type="button" id="music-toggle" class="music-btn" title="Pausa / Riprendi">⏸</button>
   </div>
 
-
-
-  <!-- Player Audio unico per il Jukebox -->
+  <!-- Player Audio unico per il Jukebox (senza loop così riproduce in ordine casuale) -->
   <audio id="bg-music"></audio>
 
-  <!-- FINESTRA MODALE JUKEBOX 2x3 (UPGRADE COMPLETO) -->
+  <!-- FINESTRA MODALE JUKEBOX 2x3 (6 CANZONI) -->
   <div id="jukebox-modal" class="jukebox-modal" style="display: none;">
     <div class="jukebox-window">
       <div class="now-playing-bar">
@@ -151,13 +148,11 @@
         </div>
       </div>
 
-        <button type="button" id="close-jukebox-btn" class="back-countdown-btn">← Torna alla busta</button>
+      <button type="button" id="close-jukebox-btn" class="back-countdown-btn">← Torna alla busta</button>
     </div>
   </div>
-
   <!-- SCHERMATA 1: LA BUSTA -->
   <div id="envelope-container">
-    <!-- Tasto Jukebox centrato sopra la busta (zero freccia, stile Crystal Pearl) -->
     <button type="button" id="open-jukebox-btn" class="jukebox-open-btn">
       <span class="vinyl-icon">💿</span>
       <span>Scegli la musica</span>
@@ -266,54 +261,52 @@
         </div>
       </div>
 
-      <!-- MESSAGGIO FINALE -->
+      <!-- MESSAGGIO FINALE COMPATTO -->
       <p id="final-text" class="final-text" style="display: none;">
-        <strong>Sapevo che avresti detto di sì! 🩵🩶</strong><br />
-        Non vedo l'ora di passare la serata con te!
+        Non vedo l'ora di passare la giornata con te! 🩵🩶
       </p>
 
-      <!-- SCHEDA DETTAGLI SERATA (appare dopo YES!) -->
+      <!-- SCHEDA DETTAGLI SERATA -->
       <div id="vip-pass" class="vip-pass" style="display: none;">
         <div class="vip-body">
           <div class="vip-row"><span>CHI:</span> <strong>IO & TE 🩶</strong></div>
           <div class="vip-row"><span>QUANDO:</span> <strong>14 FEBBRAIO 🩵</strong></div>
         </div>
       </div>
-          <!-- BOX RICHIESTE SPECIALI PER LA SERATA -->
+
+      <!-- BOX RICHIESTE SPECIALI VIA EMAIL -->
       <form id="wish-form" class="wish-form" style="display: none;">
         <input type="hidden" name="access_key" value="17630a6c-f6b3-4134-902c-b81c5dcca9ef" />
         <input type="hidden" name="subject" value="Nuova richiesta da Alessia! 🩶" />
-        <label for="wish-input" class="wish-label">Richieste particolari per la serata? ✨</label>
+        <label for="wish-input" class="wish-label">Ha richieste particolari?👇</label>
         <textarea id="wish-input" name="richiesta" class="wish-input" rows="2" placeholder="Es. cosa mangiare, posto, orario..." required></textarea>
         <button type="submit" id="wish-submit-btn" class="wish-submit-btn">Invia richiesta 💌</button>
         <p id="wish-status" class="wish-status"></p>
       </form>
-
-   </div>
+    </div>
   </div>
 
-  <!-- FOGLIO LETTERA SCRITTO A MANO (appare al posto del countdown) -->
+  <!-- FOGLIO LETTERA SCRITTO A MANO -->
   <div id="note-section" class="note-section" style="display: none;">
     <button type="button" id="close-note-btn" class="back-countdown-btn">← Torna al countdown</button>
     <div class="paper-sheet">
       <div class="paper-date">24 Gennaio</div>
       <div class="handwritten-text">
-        <p>Ciao Alessia,</p>
+        <p>Cara Alessia,</p>
         <p>
           Buon compleanno! 🩶<br />
-          Scrivi qui la tua dedica personale per lei:
-          il foglio è scritto a mano apposta per te.
+          (in fase di sviluppo) :\
         </p>
-        <p class="handwritten-sign">Con tutto il mio cuore,<br />Il tuo ragazzo 🩵</p>
+        <p class="handwritten-sign">Tuo,<br />Samu🩶</p>
       </div>
     </div>
   </div>
 
-  <!-- Pre-caricamento immagini Minion dalla cartella immagini/ -->
+  <!-- Pre-caricamento immagini Minion -->
   <img id="img-minion-no" src="immagini/minion.png" style="display: none;" alt="Minion No" />
   <img id="img-minion-si" src="immagini/minions.png" style="display: none;" alt="Minion Si" />
 
-  <!-- Collegamento al file JavaScript -->
-  <script src="menu.js"></script>
+  <!-- Collegamento al file JavaScript con cache-busting ?v=5 -->
+  <script src="menu.js?v=5"></script>
 </body>
 </html>

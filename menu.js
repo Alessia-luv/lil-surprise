@@ -29,10 +29,15 @@ const closeJukeboxBtn = document.getElementById("close-jukebox-btn");
 const jukeboxModal = document.getElementById("jukebox-modal");
 const songCards = document.querySelectorAll(".song-card");
 
+const currentSongLabel = document.getElementById("current-song-label");
+const eqBars = document.getElementById("eq-bars");
+const topEqBars = document.getElementById("top-eq-bars");
+const topSongText = document.getElementById("top-song-text");
+
 let isReadingNote = false;
 let hasSelectedSong = false;
+let currentTrackIndex = 0;
 
-// --- APERTURA / CHIUSURA LETTERA COMPLEANNO [ ??? ] ---
 if (openNoteBtn && noteSection && closeNoteBtn) {
   openNoteBtn.addEventListener("click", () => {
     isReadingNote = true;
@@ -47,7 +52,6 @@ if (openNoteBtn && noteSection && closeNoteBtn) {
   });
 }
 
-// --- GESTIONE COUNTDOWN (1 Febbraio 2027 alle 22:00:00) ---
 const unlockDate = new Date(2027, 1, 1, 22, 0, 0).getTime();
 let timerInterval = null;
 
@@ -87,7 +91,6 @@ function updateCountdown() {
 updateCountdown();
 timerInterval = setInterval(updateCountdown, 1000);
 
-// Trucco per TE: 5 clic veloci sul lucchetto sbloccano subito il sito
 let lockClicks = 0;
 let lockResetTimer = null;
 if (secretLock) {
@@ -102,7 +105,28 @@ if (secretLock) {
   });
 }
 
-// --- GESTIONE JUKEBOX 2x3 + CONTROLLI AUDIO ---
+function playTrackByIndex(index) {
+  if (!songCards.length) return;
+  currentTrackIndex = index % songCards.length;
+  const activeCard = songCards[currentTrackIndex];
+  const src = activeCard.getAttribute("data-src");
+  const songName = activeCard.getAttribute("data-title");
+
+  songCards.forEach((c) => c.classList.remove("active"));
+  activeCard.classList.add("active");
+
+  bgMusic.src = src;
+  bgMusic.volume = 0.65;
+  bgMusic.play().catch(() => {});
+
+  hasSelectedSong = true;
+  if (currentSongLabel) currentSongLabel.textContent = `In riproduzione: ${songName}`;
+  if (topSongText) topSongText.textContent = songName;
+  if (eqBars) eqBars.classList.add("playing");
+  if (topEqBars) topEqBars.classList.add("playing");
+  if (musicControls) musicControls.style.display = "block";
+  if (musicToggle) musicToggle.textContent = "⏸";
+}
 if (openJukeboxBtn && jukeboxModal) {
   openJukeboxBtn.addEventListener("click", () => {
     jukeboxModal.style.display = "flex";
@@ -121,42 +145,12 @@ if (closeJukeboxBtn && jukeboxModal) {
   });
 }
 
-const currentSongLabel = document.getElementById("current-song-label");
-const eqBars = document.getElementById("eq-bars");
-const topSongText = document.getElementById("top-song-text");
-
-let currentTrackIndex = 0;
-
-function playTrackByIndex(index) {
-  if (!songCards.length) return;
-  currentTrackIndex = index % songCards.length;
-  const activeCard = songCards[currentTrackIndex];
-  const src = activeCard.getAttribute("data-src");
-  const songName = activeCard.getAttribute("data-title");
-
-  songCards.forEach((c) => c.classList.remove("active"));
-  activeCard.classList.add("active");
-
-  bgMusic.src = src;
-  bgMusic.volume = 0.65;
-  bgMusic.play().catch(() => {});
-
-  hasSelectedSong = true;
-  if (currentSongLabel) currentSongLabel.textContent = `In riproduzione: ${songName}`;
-  if (topSongText) topSongText.textContent = `🎵 ${songName}`;
-  if (eqBars) eqBars.classList.add("playing");
-  if (musicControls) musicControls.style.display = "block";
-  if (musicToggle) musicToggle.textContent = "⏸";
-}
-
 songCards.forEach((card, index) => {
   card.addEventListener("click", () => {
     playTrackByIndex(index);
   });
 });
 
-// Quando finisce una canzone, passa automaticamente alla successiva!
- // Quando finisce una canzone, ne sceglie una CASUALE diversa da quella appena finita!
 if (bgMusic) {
   bgMusic.addEventListener("ended", () => {
     if (songCards.length <= 1) {
@@ -172,19 +166,28 @@ if (bgMusic) {
   });
 }
 
- if (musicToggle) {
+if (musicToggle) {
   musicToggle.addEventListener("click", () => {
     if (bgMusic.paused) {
       bgMusic.play().catch(() => {});
       musicToggle.textContent = "⏸";
       if (eqBars) eqBars.classList.add("playing");
+      if (topEqBars) topEqBars.classList.add("playing");
     } else {
       bgMusic.pause();
       musicToggle.textContent = "▶";
       if (eqBars) eqBars.classList.remove("playing");
+      if (topEqBars) topEqBars.classList.remove("playing");
     }
   });
 }
+
+const catNeutral = document.getElementById("cat-neutral");
+const catSad = document.getElementById("cat-sad");
+const catLove = document.getElementById("cat-love");
+
+const preloadedMinionNo = document.getElementById("img-minion-no");
+const preloadedMinionSi = document.getElementById("img-minion-si");
 
 envelopeClickable.addEventListener("click", () => {
   envelopeContainer.style.display = "none";
@@ -196,34 +199,7 @@ envelopeClickable.addEventListener("click", () => {
   }, 50);
 
   if (!hasSelectedSong) {
-    playTrackByIndex(0);
-  }
-});
-
-// --- APERTURA BUSTA E PROPOSTA ---
-const catNeutral = document.getElementById("cat-neutral");
-const catSad = document.getElementById("cat-sad");
-const catLove = document.getElementById("cat-love");
-
-const preloadedMinionNo = document.getElementById("img-minion-no");
-const preloadedMinionSi = document.getElementById("img-minion-si");
-
-envelopeClickable.addEventListener("click", () => {
-  envelopeContainer.style.display = "none";
-  letter.style.display = "flex";
-  if (musicControls) musicControls.style.display = "flex";
-
-  setTimeout(() => {
-    letterWindow.classList.add("open");
-  }, 50);
-
-  if (!hasSelectedSong) {
-    songCards[0].classList.add("active");
-    bgMusic.src = songCards[0].getAttribute("data-src");
-    bgMusic.volume = 0.6;
-    bgMusic.play().catch(() => {});
-    hasSelectedSong = true;
-    if (musicToggle) musicToggle.textContent = "⏸";
+    playTrackByIndex(Math.floor(Math.random() * songCards.length));
   }
 });
 
@@ -251,6 +227,7 @@ function loadMinionPhoto(imgElement, fileName) {
 
   imgElement.src = paths[0];
 }
+
 function spawnMinion(fileName) {
   const img = document.createElement("img");
   img.classList.add("popup-minion");
@@ -350,9 +327,8 @@ function launchCelebration() {
     }, i * 35);
   }
 }
-
 yesBtn.addEventListener("click", () => {
-  title.textContent = "LESSSSGOOOOO! 🩶";
+  title.textContent = "AURA FOLLE! 🩵🩶";
 
   catNeutral.style.display = "none";
   catSad.style.display = "none";
@@ -362,7 +338,8 @@ yesBtn.addEventListener("click", () => {
   buttons.style.display = "none";
   finalText.style.display = "block";
   if (vipPass) vipPass.style.display = "block";
-    const wishForm = document.getElementById("wish-form");
+
+  const wishForm = document.getElementById("wish-form");
   if (wishForm) wishForm.style.display = "flex";
 
   setTimeout(() => {
@@ -433,7 +410,7 @@ yesBtn.addEventListener("click", () => {
 
   launchCelebration();
 });
- // --- INVIO RICHIESTE SPECIALI VIA EMAIL (WEB3FORMS) ---
+
 const wishFormEl = document.getElementById("wish-form");
 const wishSubmitBtn = document.getElementById("wish-submit-btn");
 const wishStatus = document.getElementById("wish-status");
@@ -444,12 +421,20 @@ if (wishFormEl) {
     wishSubmitBtn.disabled = true;
     wishSubmitBtn.textContent = "Invio in corso...";
 
-    const formData = new FormData(wishFormEl);
+    const payload = {
+      access_key: "17630a6c-f6b3-4134-902c-b81c5dcca9ef",
+      subject: "Nuova richiesta da Alessia! 🩶",
+      richiesta: document.getElementById("wish-input").value
+    };
 
     try {
       const response = await fetch("https://web3forms.com", {
         method: "POST",
-        body: formData
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify(payload)
       });
       const result = await response.json();
 
@@ -466,14 +451,13 @@ if (wishFormEl) {
       }
     } catch (err) {
       wishStatus.style.display = "block";
-      wishStatus.textContent = "Connessione assente, riprova!";
+      wishStatus.textContent = "Errore di rete, riprova!";
       wishSubmitBtn.disabled = false;
       wishSubmitBtn.textContent = "Invia richiesta 💌";
     }
   });
 }
 
-// --- STELLE LUMINOSE UNIFORMI + COMETE ---
 function createBackgroundStars() {
   const starColors = ["#ffffff", "#5cc4ff", "#bae6fd", "#94a3b8"];
   const cols = 8;
@@ -489,11 +473,7 @@ function createBackgroundStars() {
       const size = Math.floor(Math.random() * 12 + 10);
       const color = starColors[Math.floor(Math.random() * starColors.length)];
 
-      star.innerHTML = `
-        <svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none">
-          <path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z" fill="${color}"/>
-        </svg>
-      `;
+      star.innerHTML = `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="none"><path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z" fill="${color}"/></svg>`;
 
       const leftPos = c * cellW + (Math.random() * 0.7 + 0.15) * cellW;
       const topPos = r * cellH + (Math.random() * 0.7 + 0.15) * cellH;
@@ -525,25 +505,7 @@ function spawnShootingStar() {
   const angleDeg = Math.atan2(deltaY, deltaX) * (180 / Math.PI);
 
   const uid = Math.floor(Math.random() * 100000);
-  comet.innerHTML = `
-    <svg class="comet-svg" width="160" height="24" viewBox="0 0 160 24">
-      <defs>
-        <linearGradient id="tailGrad-${uid}" x1="100%" y1="50%" x2="0%" y2="50%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
-          <stop offset="22%" stop-color="#bae6fd" stop-opacity="0.85" />
-          <stop offset="60%" stop-color="#5cc4ff" stop-opacity="0.35" />
-          <stop offset="100%" stop-color="#5cc4ff" stop-opacity="0" />
-        </linearGradient>
-      </defs>
-      <polygon points="0,12 148,7.5 152,12 148,16.5" fill="url(#tailGrad-${uid})" />
-      <circle cx="95" cy="6" r="1.4" fill="#e0f2fe" opacity="0.8" />
-      <circle cx="68" cy="17" r="1.2" fill="#bae6fd" opacity="0.6" />
-      <circle cx="118" cy="16" r="1.5" fill="#ffffff" opacity="0.85" />
-      <circle cx="148" cy="12" r="5" fill="#5cc4ff" opacity="0.45" />
-      <circle cx="148" cy="12" r="3" fill="#ffffff" />
-      <path d="M148 4 L149.3 10.7 L156 12 L149.3 13.3 L148 20 L146.7 13.3 L140 12 L146.7 10.7 Z" fill="#ffffff" />
-    </svg>
-  `;
+  comet.innerHTML = `<svg class="comet-svg" width="160" height="24" viewBox="0 0 160 24"><defs><linearGradient id="tailGrad-${uid}" x1="100%" y1="50%" x2="0%" y2="50%"><stop offset="0%" stop-color="#ffffff" stop-opacity="1"/><stop offset="22%" stop-color="#bae6fd" stop-opacity="0.85"/><stop offset="60%" stop-color="#5cc4ff" stop-opacity="0.35"/><stop offset="100%" stop-color="#5cc4ff" stop-opacity="0"/></linearGradient></defs><polygon points="0,12 148,7.5 152,12 148,16.5" fill="url(#tailGrad-${uid})"/><circle cx="95" cy="6" r="1.4" fill="#e0f2fe" opacity="0.8"/><circle cx="68" cy="17" r="1.2" fill="#bae6fd" opacity="0.6"/><circle cx="118" cy="16" r="1.5" fill="#ffffff" opacity="0.85"/><circle cx="148" cy="12" r="5" fill="#5cc4ff" opacity="0.45"/><circle cx="148" cy="12" r="3" fill="#ffffff"/><path d="M148 4 L149.3 10.7 L156 12 L149.3 13.3 L148 20 L146.7 13.3 L140 12 L146.7 10.7 Z" fill="#ffffff"/></svg>`;
 
   document.body.appendChild(comet);
 
