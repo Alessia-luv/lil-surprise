@@ -1,14 +1,13 @@
-<!DOCTYPE html>
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>;3</title>
+  <title>;3</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHBhdGggZD0iTTMyIDU2IEMxNCA0MCA0IDI4IDE2IDE2IEMyNCA4IDMyIDE4IDMyIDE4IEMzMiAxOCA0MCA4IDQ4IDE2IEM2MCAyOCA1MCA0MCAzMiA1NiBaIiBmaWxsPSIjOTRhM2I4IiBzdHJva2U9IiM0NzU1NjkiIHN0cm9rZS13aWR0aD0iNCIvPjwvc3ZnPg==" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet" />
-  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://googleapis.com" />
+  <link rel="preconnect" href="https://gstatic.com" crossorigin />
+  <link href="https://googleapis.com" rel="stylesheet" />
+  <link href="https://googleapis.com" rel="stylesheet" />
   <link rel="stylesheet" href="stile.css" />
 </head>
 <body>
@@ -16,7 +15,7 @@
   <!-- SCHERMATA 0: COUNTDOWN COMPLEANNO -->
   <div id="countdown-container" style="display: none;">
     <div class="countdown-window">
-      <!-- Lucchetto Crystal Pearl (cliccalo 5 volte di fila per sbloccarlo in anteprima!) -->
+      <!-- Lucchetto Crystal Pearl (5 clic veloci per sbloccarlo subito) -->
       <div id="secret-lock" title="Surprise Locked">
         <svg width="78" height="88" viewBox="0 0 76 86">
           <defs>
@@ -63,26 +62,107 @@
       </div>
     </div>
 
-    <!-- Pulsante misterioso fuori dalla finestra così resta fisso in basso a destra -->
+    <!-- Tasto "...nel frattempo" fisso in basso a destra -->
     <div class="mystery-wrapper">
       <span class="meanwhile-text">...nel frattempo</span>
       <button type="button" id="open-note-btn" class="mystery-btn">[ ??? ]</button>
     </div>
   </div>
 
-  <!-- Pulsante Audio + Targhetta Coming Soon -->
-  <div id="music-bar" class="music-bar" style="display: none;">
-    <span class="coming-soon-tag">COMING SOON 🎵</span>
-    <button id="music-toggle" class="music-btn" title="Attiva/Disattiva musica">🔊</button>
+  <!-- Controlli Audio rapidi in alto a destra (senza Coming Soon) -->
+   <!-- Controlli Audio rapidi + Titolo canzone scorrevole (sotto ai Minion) -->
+    <!-- Controlli Audio rapidi + Titolo canzone scorrevole -->
+  <div id="music-controls" class="music-controls" style="display: none;">
+    <div id="top-song-ticker" class="top-song-ticker">
+      <span id="top-song-text">🎵 Fuck Love</span>
+    </div>
+    <button type="button" id="open-jukebox-top" class="music-btn" title="Apri playlist">🎵</button>
+    <button type="button" id="music-toggle" class="music-btn" title="Pausa / Riprendi">⏸</button>
   </div>
 
-  <!-- Canzone di sottofondo -->
-  <audio id="bg-music" loop>
-    <source src="immagini/canzone.mp3" type="audio/mpeg" />
-  </audio>
+
+
+  <!-- Player Audio unico per il Jukebox -->
+  <audio id="bg-music"></audio>
+
+  <!-- FINESTRA MODALE JUKEBOX 2x3 (UPGRADE COMPLETO) -->
+  <div id="jukebox-modal" class="jukebox-modal" style="display: none;">
+    <div class="jukebox-window">
+      <div class="now-playing-bar">
+        <div class="eq-bars" id="eq-bars">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <span id="current-song-label">Nessun brano selezionato</span>
+      </div>
+
+      <div class="jukebox-grid">
+        <div class="song-card" data-src="immagini/canzone1.mp3" data-title="Fuck Love">
+          <div class="cover-wrap">
+            <img src="immagini/cover1.png" alt="Fuck Love" />
+            <div class="cover-overlay">▶</div>
+            <span class="now-playing-badge">IN RIPRODUZIONE</span>
+          </div>
+          <p class="song-title">Fuck Love</p>
+        </div>
+
+        <div class="song-card" data-src="immagini/canzone2.mp3" data-title="Forever Ever">
+          <div class="cover-wrap">
+            <img src="immagini/cover2.png" alt="Forever Ever" />
+            <div class="cover-overlay">▶</div>
+            <span class="now-playing-badge">IN RIPRODUZIONE</span>
+          </div>
+          <p class="song-title">Forever Ever</p>
+        </div>
+
+        <div class="song-card" data-src="immagini/canzone3.mp3" data-title="Dreamin">
+          <div class="cover-wrap">
+            <img src="immagini/cover3.png" alt="Dreamin" />
+            <div class="cover-overlay">▶</div>
+            <span class="now-playing-badge">IN RIPRODUZIONE</span>
+          </div>
+          <p class="song-title">Dreamin</p>
+        </div>
+
+        <div class="song-card" data-src="immagini/canzone4.mp3" data-title="Lucid Dreams">
+          <div class="cover-wrap">
+            <img src="immagini/cover4.png" alt="Lucid Dreams" />
+            <div class="cover-overlay">▶</div>
+            <span class="now-playing-badge">IN RIPRODUZIONE</span>
+          </div>
+          <p class="song-title">Lucid Dreams</p>
+        </div>
+
+        <div class="song-card" data-src="immagini/canzone5.mp3" data-title="6 Kiss">
+          <div class="cover-wrap">
+            <img src="immagini/cover5.png" alt="6 Kiss" />
+            <div class="cover-overlay">▶</div>
+            <span class="now-playing-badge">IN RIPRODUZIONE</span>
+          </div>
+          <p class="song-title">6 Kiss</p>
+        </div>
+
+        <div class="song-card" data-src="immagini/canzone6.mp3" data-title="Matt Hardy 999">
+          <div class="cover-wrap">
+            <img src="immagini/cover6.png" alt="Matt Hardy 999" />
+            <div class="cover-overlay">▶</div>
+            <span class="now-playing-badge">IN RIPRODUZIONE</span>
+          </div>
+          <p class="song-title">Matt Hardy 999</p>
+        </div>
+      </div>
+
+        <button type="button" id="close-jukebox-btn" class="back-countdown-btn">← Torna alla busta</button>
+    </div>
+  </div>
 
   <!-- SCHERMATA 1: LA BUSTA -->
   <div id="envelope-container">
+    <!-- Tasto Jukebox centrato sopra la busta (zero freccia, stile Crystal Pearl) -->
+    <button type="button" id="open-jukebox-btn" class="jukebox-open-btn">
+      <span class="vinyl-icon">💿</span>
+      <span>Scegli la musica</span>
+    </button>
+
     <div id="envelope-wrapper">
       <svg id="svg-envelope" width="234" height="164" viewBox="0 0 230 160">
         <defs>
@@ -112,6 +192,7 @@
     </div>
     <p>Benvenuta Alessia, c'è una lettera per te 🩶</p>
   </div>
+
   <!-- SCHERMATA 2: LA FINESTRA CON LA DOMANDA -->
   <div id="letter-container">
     <div class="letter-window">
@@ -187,8 +268,8 @@
 
       <!-- MESSAGGIO FINALE -->
       <p id="final-text" class="final-text" style="display: none;">
-        <strong>Sapevo che avresti detto PORCODDIO! 🩵🩶</strong><br />
-        Ci vediamo alle 67  a bossettiland!
+        <strong>Sapevo che avresti detto di sì! 🩵🩶</strong><br />
+        Non vedo l'ora di passare la serata con te!
       </p>
 
       <!-- SCHEDA DETTAGLI SERATA (appare dopo YES!) -->
@@ -198,7 +279,17 @@
           <div class="vip-row"><span>QUANDO:</span> <strong>14 FEBBRAIO 🩵</strong></div>
         </div>
       </div>
-    </div>
+          <!-- BOX RICHIESTE SPECIALI PER LA SERATA -->
+      <form id="wish-form" class="wish-form" style="display: none;">
+        <input type="hidden" name="access_key" value="17630a6c-f6b3-4134-902c-b81c5dcca9ef" />
+        <input type="hidden" name="subject" value="Nuova richiesta da Alessia! 🩶" />
+        <label for="wish-input" class="wish-label">Richieste particolari per la serata? ✨</label>
+        <textarea id="wish-input" name="richiesta" class="wish-input" rows="2" placeholder="Es. cosa mangiare, posto, orario..." required></textarea>
+        <button type="submit" id="wish-submit-btn" class="wish-submit-btn">Invia richiesta 💌</button>
+        <p id="wish-status" class="wish-status"></p>
+      </form>
+
+   </div>
   </div>
 
   <!-- FOGLIO LETTERA SCRITTO A MANO (appare al posto del countdown) -->
@@ -210,14 +301,15 @@
         <p>Ciao Alessia,</p>
         <p>
           Buon compleanno! 🩶<br />
-          Oltre agli auguri, volevo dirti che sono stato io a commettere il delitto di Garlasco
+          Scrivi qui la tua dedica personale per lei:
+          il foglio è scritto a mano apposta per te.
         </p>
-        <p class="handwritten-sign">Il tuo bf ahh nigg<br /> RAGAZZO💦 🩵</p>
+        <p class="handwritten-sign">Con tutto il mio cuore,<br />Il tuo ragazzo 🩵</p>
       </div>
     </div>
   </div>
 
-  <!-- Pre-caricamento immagini Minion -->
+  <!-- Pre-caricamento immagini Minion dalla cartella immagini/ -->
   <img id="img-minion-no" src="immagini/minion.png" style="display: none;" alt="Minion No" />
   <img id="img-minion-si" src="immagini/minions.png" style="display: none;" alt="Minion Si" />
 

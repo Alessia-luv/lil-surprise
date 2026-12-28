@@ -19,11 +19,18 @@ const yesBtn = document.getElementById("btn-yes");
 const noBtn = document.getElementById("btn-no");
 const buttons = document.getElementById("letter-buttons");
 const finalText = document.getElementById("final-text");
+
 const bgMusic = document.getElementById("bg-music");
-const musicBar = document.getElementById("music-bar");
+const musicControls = document.getElementById("music-controls");
 const musicToggle = document.getElementById("music-toggle");
+const openJukeboxBtn = document.getElementById("open-jukebox-btn");
+const openJukeboxTop = document.getElementById("open-jukebox-top");
+const closeJukeboxBtn = document.getElementById("close-jukebox-btn");
+const jukeboxModal = document.getElementById("jukebox-modal");
+const songCards = document.querySelectorAll(".song-card");
 
 let isReadingNote = false;
+let hasSelectedSong = false;
 
 // --- APERTURA / CHIUSURA LETTERA COMPLEANNO [ ??? ] ---
 if (openNoteBtn && noteSection && closeNoteBtn) {
@@ -95,7 +102,105 @@ if (secretLock) {
   });
 }
 
-// --- RESTO DEL SITO ---
+// --- GESTIONE JUKEBOX 2x3 + CONTROLLI AUDIO ---
+if (openJukeboxBtn && jukeboxModal) {
+  openJukeboxBtn.addEventListener("click", () => {
+    jukeboxModal.style.display = "flex";
+  });
+}
+
+if (openJukeboxTop && jukeboxModal) {
+  openJukeboxTop.addEventListener("click", () => {
+    jukeboxModal.style.display = "flex";
+  });
+}
+
+if (closeJukeboxBtn && jukeboxModal) {
+  closeJukeboxBtn.addEventListener("click", () => {
+    jukeboxModal.style.display = "none";
+  });
+}
+
+const currentSongLabel = document.getElementById("current-song-label");
+const eqBars = document.getElementById("eq-bars");
+const topSongText = document.getElementById("top-song-text");
+
+let currentTrackIndex = 0;
+
+function playTrackByIndex(index) {
+  if (!songCards.length) return;
+  currentTrackIndex = index % songCards.length;
+  const activeCard = songCards[currentTrackIndex];
+  const src = activeCard.getAttribute("data-src");
+  const songName = activeCard.getAttribute("data-title");
+
+  songCards.forEach((c) => c.classList.remove("active"));
+  activeCard.classList.add("active");
+
+  bgMusic.src = src;
+  bgMusic.volume = 0.65;
+  bgMusic.play().catch(() => {});
+
+  hasSelectedSong = true;
+  if (currentSongLabel) currentSongLabel.textContent = `In riproduzione: ${songName}`;
+  if (topSongText) topSongText.textContent = `🎵 ${songName}`;
+  if (eqBars) eqBars.classList.add("playing");
+  if (musicControls) musicControls.style.display = "block";
+  if (musicToggle) musicToggle.textContent = "⏸";
+}
+
+songCards.forEach((card, index) => {
+  card.addEventListener("click", () => {
+    playTrackByIndex(index);
+  });
+});
+
+// Quando finisce una canzone, passa automaticamente alla successiva!
+ // Quando finisce una canzone, ne sceglie una CASUALE diversa da quella appena finita!
+if (bgMusic) {
+  bgMusic.addEventListener("ended", () => {
+    if (songCards.length <= 1) {
+      playTrackByIndex(0);
+      return;
+    }
+    let nextIndex;
+    do {
+      nextIndex = Math.floor(Math.random() * songCards.length);
+    } while (nextIndex === currentTrackIndex);
+
+    playTrackByIndex(nextIndex);
+  });
+}
+
+ if (musicToggle) {
+  musicToggle.addEventListener("click", () => {
+    if (bgMusic.paused) {
+      bgMusic.play().catch(() => {});
+      musicToggle.textContent = "⏸";
+      if (eqBars) eqBars.classList.add("playing");
+    } else {
+      bgMusic.pause();
+      musicToggle.textContent = "▶";
+      if (eqBars) eqBars.classList.remove("playing");
+    }
+  });
+}
+
+envelopeClickable.addEventListener("click", () => {
+  envelopeContainer.style.display = "none";
+  letter.style.display = "flex";
+  if (musicControls) musicControls.style.display = "block";
+
+  setTimeout(() => {
+    letterWindow.classList.add("open");
+  }, 50);
+
+  if (!hasSelectedSong) {
+    playTrackByIndex(0);
+  }
+});
+
+// --- APERTURA BUSTA E PROPOSTA ---
 const catNeutral = document.getElementById("cat-neutral");
 const catSad = document.getElementById("cat-sad");
 const catLove = document.getElementById("cat-love");
@@ -103,52 +208,23 @@ const catLove = document.getElementById("cat-love");
 const preloadedMinionNo = document.getElementById("img-minion-no");
 const preloadedMinionSi = document.getElementById("img-minion-si");
 
-let fallbackInterval = null;
-let isMuted = false;
-
-function startFallbackMelody() {
-  const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) return;
-  const ctx = new AudioCtx();
-  const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46];
-  let step = 0;
-
-  fallbackInterval = setInterval(() => {
-    if (isMuted) return;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.value = notes[step % notes.length];
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.42);
-    step++;
-  }, 450);
-}
-
 envelopeClickable.addEventListener("click", () => {
   envelopeContainer.style.display = "none";
   letter.style.display = "flex";
-  if (musicBar) musicBar.style.display = "flex";
-  musicToggle.style.display = "block";
+  if (musicControls) musicControls.style.display = "flex";
 
   setTimeout(() => {
     letterWindow.classList.add("open");
   }, 50);
 
-  bgMusic.volume = 0.5;
-  bgMusic.play().catch(() => {
-    startFallbackMelody();
-  });
-});
-
-musicToggle.addEventListener("click", () => {
-  isMuted = !isMuted;
-  bgMusic.muted = isMuted;
-  musicToggle.textContent = isMuted ? "🔇" : "🔊";
+  if (!hasSelectedSong) {
+    songCards[0].classList.add("active");
+    bgMusic.src = songCards[0].getAttribute("data-src");
+    bgMusic.volume = 0.6;
+    bgMusic.play().catch(() => {});
+    hasSelectedSong = true;
+    if (musicToggle) musicToggle.textContent = "⏸";
+  }
 });
 
 function loadMinionPhoto(imgElement, fileName) {
@@ -160,7 +236,7 @@ function loadMinionPhoto(imgElement, fileName) {
   const paths = [
     htmlSrc,
     `immagini/${fileName}.png`,
-    `immagini/${fileName}.png.png`,
+    `immagini/${fileName}.jpg`,
     `${fileName}.png`
   ];
 
@@ -175,14 +251,13 @@ function loadMinionPhoto(imgElement, fileName) {
 
   imgElement.src = paths[0];
 }
-
 function spawnMinion(fileName) {
   const img = document.createElement("img");
   img.classList.add("popup-minion");
   loadMinionPhoto(img, fileName);
 
-  const imgSize = window.innerWidth <= 600 ? 60 : 110;
-  const margin = 15;
+  const imgSize = window.innerWidth <= 600 ? 54 : 112;
+  const margin = 14;
   const screenW = window.innerWidth;
   const screenH = window.innerHeight;
 
@@ -287,16 +362,17 @@ yesBtn.addEventListener("click", () => {
   buttons.style.display = "none";
   finalText.style.display = "block";
   if (vipPass) vipPass.style.display = "block";
+    const wishForm = document.getElementById("wish-form");
+  if (wishForm) wishForm.style.display = "flex";
 
   setTimeout(() => {
     const allMinions = Array.from(document.querySelectorAll(".popup-minion"));
     const box = letterWindow.getBoundingClientRect();
     const isMobile = window.innerWidth <= 600;
-    const imgSize = isMobile ? 54 : 110;
+    const imgSize = isMobile ? 54 : 112;
     const margin = 8;
 
     if (allMinions.length > 0) {
-      // Su telefono tiene al massimo 10 Minion ben distanziati per non affollare lo schermo
       if (isMobile && allMinions.length > 10) {
         allMinions.slice(10).forEach((extra) => extra.remove());
       }
@@ -326,7 +402,6 @@ yesBtn.addEventListener("click", () => {
               candY = Math.floor(box.bottom + 6 + Math.random() * spaceBottom);
             }
 
-            // Controlla che non sia troppo attaccato a un altro Minion già piazzato
             const tooClose = placedCoords.some(
               (p) => Math.abs(p.x - candX) < imgSize * 0.72 && Math.abs(p.y - candY) < imgSize * 0.72
             );
@@ -356,11 +431,49 @@ yesBtn.addEventListener("click", () => {
     }
   }, 60);
 
-
   launchCelebration();
 });
+ // --- INVIO RICHIESTE SPECIALI VIA EMAIL (WEB3FORMS) ---
+const wishFormEl = document.getElementById("wish-form");
+const wishSubmitBtn = document.getElementById("wish-submit-btn");
+const wishStatus = document.getElementById("wish-status");
 
-// --- STELLE LUMINOSE PIXEL-ART + STELLE CADENTI ---
+if (wishFormEl) {
+  wishFormEl.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    wishSubmitBtn.disabled = true;
+    wishSubmitBtn.textContent = "Invio in corso...";
+
+    const formData = new FormData(wishFormEl);
+
+    try {
+      const response = await fetch("https://web3forms.com", {
+        method: "POST",
+        body: formData
+      });
+      const result = await response.json();
+
+      if (result.success) {
+        wishStatus.style.display = "block";
+        wishStatus.textContent = "Richiesta inviata! Ci penso io 🩵";
+        wishSubmitBtn.style.display = "none";
+        document.getElementById("wish-input").disabled = true;
+      } else {
+        wishStatus.style.display = "block";
+        wishStatus.textContent = "Errore nell'invio, riprova!";
+        wishSubmitBtn.disabled = false;
+        wishSubmitBtn.textContent = "Invia richiesta 💌";
+      }
+    } catch (err) {
+      wishStatus.style.display = "block";
+      wishStatus.textContent = "Connessione assente, riprova!";
+      wishSubmitBtn.disabled = false;
+      wishSubmitBtn.textContent = "Invia richiesta 💌";
+    }
+  });
+}
+
+// --- STELLE LUMINOSE UNIFORMI + COMETE ---
 function createBackgroundStars() {
   const starColors = ["#ffffff", "#5cc4ff", "#bae6fd", "#94a3b8"];
   const cols = 8;
@@ -382,7 +495,6 @@ function createBackgroundStars() {
         </svg>
       `;
 
-      // Posizione casuale ma vincolata dentro la propria cella (zero grappoli!)
       const leftPos = c * cellW + (Math.random() * 0.7 + 0.15) * cellW;
       const topPos = r * cellH + (Math.random() * 0.7 + 0.15) * cellH;
 
@@ -403,18 +515,15 @@ function spawnShootingStar() {
   const h = window.innerHeight;
   const fromRight = Math.random() < 0.5;
 
-  // Punto di partenza e arrivo ben fuori dallo schermo
   const startX = fromRight ? w + 180 : -180;
   const endX = fromRight ? -180 : w + 180;
   const startY = Math.random() * (h * 0.45) - 40;
   const endY = startY + (Math.random() * (h * 0.35) + h * 0.2);
 
-  // Calcola l'angolo ESATTO della traiettoria (la punta guarda sempre avanti!)
   const deltaX = endX - startX;
   const deltaY = endY - startY;
   const angleDeg = Math.atan2(deltaY, deltaX) * (180 / Math.PI);
 
-  // Disegno SVG vero della cometa: testa brillante + coda affusolata a punta + scintille
   const uid = Math.floor(Math.random() * 100000);
   comet.innerHTML = `
     <svg class="comet-svg" width="160" height="24" viewBox="0 0 160 24">
@@ -426,23 +535,18 @@ function spawnShootingStar() {
           <stop offset="100%" stop-color="#5cc4ff" stop-opacity="0" />
         </linearGradient>
       </defs>
-      <!-- Scia affusolata a punta (da sinistra x=0 fino alla testa x=148) -->
       <polygon points="0,12 148,7.5 152,12 148,16.5" fill="url(#tailGrad-${uid})" />
-      <!-- Scintille lungo la coda -->
       <circle cx="95" cy="6" r="1.4" fill="#e0f2fe" opacity="0.8" />
       <circle cx="68" cy="17" r="1.2" fill="#bae6fd" opacity="0.6" />
       <circle cx="118" cy="16" r="1.5" fill="#ffffff" opacity="0.85" />
-      <!-- Nucleo luminoso della cometa in punta (x=148, y=12) -->
       <circle cx="148" cy="12" r="5" fill="#5cc4ff" opacity="0.45" />
       <circle cx="148" cy="12" r="3" fill="#ffffff" />
-      <!-- Brillio a 4 punte sulla testa -->
       <path d="M148 4 L149.3 10.7 L156 12 L149.3 13.3 L148 20 L146.7 13.3 L140 12 L146.7 10.7 Z" fill="#ffffff" />
     </svg>
   `;
 
   document.body.appendChild(comet);
 
-  // Animazione fluida sincronizzata con l'angolo reale della traiettoria
   const duration = 2900;
   const anim = comet.animate(
     [
@@ -462,4 +566,4 @@ function spawnShootingStar() {
 }
 
 createBackgroundStars();
-setInterval(spawnShootingStar, 4200); // Una stella cadente ogni 4.2 secondi
+setInterval(spawnShootingStar, 4200);
