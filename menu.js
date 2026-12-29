@@ -187,21 +187,18 @@ if (openNoteBtn && noteSection && closeNoteBtn) {
     previousScreenBeforeNote = "countdown";
     closeNoteBtn.textContent = "← Torna al countdown";
     countdownContainer.style.display = "none";
+    if (reopenNoteBtn) reopenNoteBtn.style.display = "none";
     noteSection.style.display = "flex";
   });
 
   if (reopenNoteBtn) {
     reopenNoteBtn.addEventListener("click", () => {
       isReadingNote = true;
+      previousScreenBeforeNote = "envelope";
       reopenNoteBtn.style.display = "none";
-      closeNoteBtn.textContent = "← Torna indietro";
-      if (letter.style.display === "flex") {
-        previousScreenBeforeNote = "letter";
-        letter.style.display = "none";
-      } else {
-        previousScreenBeforeNote = "envelope";
-        envelopeContainer.style.display = "none";
-      }
+      reopenNoteBtn.classList.remove("reveal-btn");
+      closeNoteBtn.textContent = "← Torna alla busta";
+      envelopeContainer.style.display = "none";
       noteSection.style.display = "flex";
     });
   }
@@ -211,12 +208,12 @@ if (openNoteBtn && noteSection && closeNoteBtn) {
     noteSection.style.display = "none";
     if (previousScreenBeforeNote === "countdown") {
       countdownContainer.style.display = "flex";
-    } else if (previousScreenBeforeNote === "letter") {
-      letter.style.display = "flex";
-      if (reopenNoteBtn) reopenNoteBtn.style.display = "inline-flex";
     } else {
       envelopeContainer.style.display = "flex";
-      if (reopenNoteBtn) reopenNoteBtn.style.display = "block";
+      if (reopenNoteBtn) {
+        reopenNoteBtn.classList.remove("reveal-btn");
+        reopenNoteBtn.style.display = "inline-flex";
+      }
     }
   });
 }
@@ -236,11 +233,20 @@ function showEnvelopeDirectly(withEntranceDelay = false) {
     envelopeContainer.classList.add("envelope-reveal");
     envelopeContainer.style.display = "flex";
     setTimeout(() => envelopeContainer.classList.add("show-items"), 120);
+
+    if (reopenNoteBtn) {
+      reopenNoteBtn.classList.add("reveal-btn");
+      reopenNoteBtn.style.display = "inline-flex";
+    }
   } else {
     envelopeContainer.classList.remove("envelope-reveal", "show-items");
     envelopeContainer.style.display = "flex";
+
+    if (reopenNoteBtn) {
+      reopenNoteBtn.classList.remove("reveal-btn");
+      reopenNoteBtn.style.display = "inline-flex";
+    }
   }
-  if (reopenNoteBtn) reopenNoteBtn.style.display = "block";
 }
 
 let isMainAnimationRunning = false;
@@ -253,6 +259,7 @@ function playUnlockSequence(saveToDevice = true) {
 
   isReadingNote = false;
   if (noteSection) noteSection.style.display = "none";
+  if (reopenNoteBtn) reopenNoteBtn.style.display = "none";
   if (countdownContainer) countdownContainer.style.display = "flex";
   if (envelopeContainer) envelopeContainer.style.display = "none";
 
@@ -408,6 +415,7 @@ const preloadedMinionSi = document.getElementById("img-minion-si");
 
 envelopeClickable.addEventListener("click", () => {
   envelopeContainer.style.display = "none";
+  if (reopenNoteBtn) reopenNoteBtn.style.display = "none";
   letter.style.display = "flex";
   if (musicControls) musicControls.style.display = "block";
 
@@ -520,59 +528,71 @@ noBtn.addEventListener("click", () => {
 });
 
 function launchCelebration() {
-  for (let w = 0; w < 2; w++) {
+  const isMobile = window.innerWidth <= 600;
+  // Su telefono aggiungiamo 550ms extra all'intera celebrazione
+  const extraTime = isMobile ? 550 : 0;
+
+  // 1. Onde d'urto più ampie e morbide (3 onde leggermente sfalsate)
+  for (let w = 0; w < 3; w++) {
     setTimeout(() => {
       const ring = document.createElement("div");
       ring.classList.add("shockwave-ring");
+      ring.style.animationDuration = `${(isMobile ? 1.65 : 1.25) + w * 0.15}s`;
       document.body.appendChild(ring);
-      setTimeout(() => ring.remove(), 1200);
-    }, w * 240);
+      setTimeout(() => ring.remove(), 2200);
+    }, w * (isMobile ? 280 : 210));
   }
 
   const box = letterWindow.getBoundingClientRect();
   const icons = ["🩶", "🩵", "🩶", "🩵", "✦", "✨"];
-  const isMobile = window.innerWidth <= 600;
 
-  for (let i = 0; i < 42; i++) {
+  // 2. Fontana di cuori e scintille con parabola più lenta, ampia e fluttuante
+  for (let i = 0; i < 46; i++) {
     setTimeout(() => {
       const heart = document.createElement("div");
       heart.classList.add("fountain-heart");
       heart.textContent = icons[Math.floor(Math.random() * icons.length)];
       heart.style.fontSize = `${Math.floor(Math.random() * 13 + 15)}px`;
 
-      const startX = box.left + box.width * (0.12 + Math.random() * 0.76);
+      const startX = box.left + box.width * (0.1 + Math.random() * 0.8);
       const startY = box.top + 8;
       heart.style.left = `${startX}px`;
       heart.style.top = `${startY}px`;
       document.body.appendChild(heart);
 
-      const spreadX = (Math.random() - 0.5) * (isMobile ? window.innerWidth * 0.85 : 420);
-      const peakY = -(isMobile ? 75 + Math.random() * 95 : 110 + Math.random() * 140);
-      const endY = peakY + (55 + Math.random() * 75);
-      const spin = (Math.random() - 0.5) * 320;
+      const spreadX = (Math.random() - 0.5) * (isMobile ? window.innerWidth * 0.88 : 440);
+      const peakY = -(isMobile ? 90 + Math.random() * 105 : 120 + Math.random() * 145);
+      const endY = peakY + (65 + Math.random() * 85);
+      const spin = (Math.random() - 0.5) * 360;
 
       heart.animate(
         [
-          { transform: "translate(0, 0) scale(0.3) rotate(0deg)", opacity: 1 },
-          { transform: `translate(${spreadX * 0.55}px, ${peakY}px) scale(1.2) rotate(${spin * 0.5}deg)`, opacity: 1, offset: 0.5 },
+          { transform: "translate(0, 0) scale(0.25) rotate(0deg)", opacity: 0 },
+          { transform: `translate(${spreadX * 0.25}px, ${peakY * 0.55}px) scale(1.15) rotate(${spin * 0.25}deg)`, opacity: 1, offset: 0.2 },
+          { transform: `translate(${spreadX * 0.62}px, ${peakY}px) scale(1.25) rotate(${spin * 0.55}deg)`, opacity: 1, offset: 0.55 },
           { transform: `translate(${spreadX}px, ${endY}px) scale(0.75) rotate(${spin}deg)`, opacity: 0 }
         ],
-        { duration: 1850 + Math.random() * 550, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" }
+        {
+          duration: 2100 + extraTime + Math.random() * 550,
+          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+          fill: "forwards"
+        }
       ).onfinish = () => heart.remove();
-    }, i * 30);
+    }, i * (isMobile ? 38 : 30));
   }
 
+  // 3. Coriandoli con caduta più lunga e fluttuante
   const shapes = ["🩶", "🩵", "■", "✦", "●"];
   const colors = ["#64748b", "#94a3b8", "#5cc4ff", "#7dd3fc", "#38bdf8"];
 
-  for (let k = 0; k < 65; k++) {
+  for (let k = 0; k < 70; k++) {
     setTimeout(() => {
       fxParticles.push({
         type: "confetti",
         x: Math.random() * window.innerWidth,
         y: -25,
         vx: (Math.random() - 0.5) * 1.4,
-        vy: 2.4 + Math.random() * 2.2,
+        vy: (isMobile ? 2.0 : 2.3) + Math.random() * 2.0,
         rot: Math.random() * Math.PI * 2,
         vRot: (Math.random() - 0.5) * 0.08,
         phase: Math.random() * 6.28,
@@ -580,14 +600,15 @@ function launchCelebration() {
         color: colors[Math.floor(Math.random() * colors.length)],
         size: Math.floor(Math.random() * 10 + 14),
         age: 0,
-        maxAge: 220
+        maxAge: isMobile ? 285 : 240
       });
       startFxLoop();
-    }, k * 35);
+    }, k * (isMobile ? 42 : 35));
   }
 }
 
 yesBtn.addEventListener("click", () => {
+  const isMobile = window.innerWidth <= 600;
   isMainAnimationRunning = true;
   title.textContent = "AURA FOLLE! 🩵🩶";
 
@@ -596,7 +617,7 @@ yesBtn.addEventListener("click", () => {
   catLove.style.display = "inline-block";
   const catStage = document.getElementById("cat-stage");
   catStage.classList.add("final-cat", "happy-bounce");
-  letterWindow.classList.add("celebrate-glow");
+  letterWindow.classList.add("celebrate-glow", "is-accepted");
 
   buttons.style.display = "none";
   finalText.style.display = "block";
@@ -611,13 +632,13 @@ yesBtn.addEventListener("click", () => {
       allMinions.forEach((img) => loadMinionPhoto(img, "minions"));
     } else {
       for (let i = 0; i < 6; i++) {
-        setTimeout(() => spawnMinion("minions"), i * 90);
+        setTimeout(() => spawnMinion("minions"), i * 95);
       }
     }
   }, 60);
 
   launchCelebration();
-  setTimeout(() => { isMainAnimationRunning = false; }, 3200);
+  setTimeout(() => { isMainAnimationRunning = false; }, isMobile ? 4100 : 3450);
 });
 
 const wishFormEl = document.getElementById("wish-form");
@@ -761,15 +782,18 @@ function triggerHeartBurstAt(centerX, centerY) {
   }, 850);
 }
 
-// Doppio clic su PC
+// Doppio clic su PC (ignorato se appena attivato dal touch)
+let lastTouchBurstTime = 0;
+
 document.addEventListener("dblclick", (e) => {
+  if (Date.now() - lastTouchBurstTime < 600) return;
   if (e.target.closest("button, input, textarea, .song-card, .countdown-window, .letter-window, .paper-sheet, .jukebox-window, #envelope-wrapper, #secret-lock")) {
     return;
   }
   triggerHeartBurstAt(e.clientX, e.clientY);
 });
 
-// Doppio tap su iPhone / Touch (senza zoom indesiderato)
+// Doppio tap su iPhone / Touch
 let lastTapTime = 0;
 let lastTapX = 0;
 let lastTapY = 0;
@@ -784,6 +808,7 @@ document.addEventListener("touchend", (e) => {
 
   const dist = Math.hypot(touch.clientX - lastTapX, touch.clientY - lastTapY);
   if (now - lastTapTime < 340 && dist < 45) {
+    lastTouchBurstTime = now;
     triggerHeartBurstAt(touch.clientX, touch.clientY);
     lastTapTime = 0;
   } else {
@@ -805,7 +830,7 @@ function spawnSubliminalGlitch() {
   el.style.left = `${marginX + Math.random() * Math.max(40, window.innerWidth - marginX * 2.4)}px`;
   el.style.top = `${marginY + Math.random() * Math.max(40, window.innerHeight - marginY * 2)}px`;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 840);
+  setTimeout(() => el.remove(), 1100);
 }
 
 setInterval(() => {
