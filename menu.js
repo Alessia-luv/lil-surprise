@@ -819,29 +819,49 @@ document.addEventListener("touchend", (e) => {
 });
 
 let glitchChance = 0.01;
-function spawnSubliminalGlitch() {
-  const phrases = ["ti amo 🩶", "love you 🩶"];
+
+function spawnSubliminalGlitch(isRare = false) {
   const el = document.createElement("div");
   el.classList.add("glitch-whisper");
-  el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
 
-  const marginX = window.innerWidth <= 600 ? 45 : 110;
-  const marginY = window.innerHeight <= 600 ? 70 : 100;
-  el.style.left = `${marginX + Math.random() * Math.max(40, window.innerWidth - marginX * 2.4)}px`;
+  if (isRare) {
+    el.classList.add("rare-princess");
+    el.textContent = "sei la mia principessa 🩶";
+  } else {
+    const phrases = ["ti amo 🩶", "love you 🩶"];
+    el.textContent = phrases[Math.floor(Math.random() * phrases.length)];
+  }
+
+  const isMobile = window.innerWidth <= 600;
+  const marginX = isRare ? (isMobile ? 16 : 90) : (isMobile ? 45 : 110);
+  const marginY = isMobile ? 70 : 100;
+  const safeWidth = isRare ? (isMobile ? 270 : 420) : (isMobile ? 130 : 180);
+
+  el.style.left = `${marginX + Math.random() * Math.max(10, window.innerWidth - marginX * 2 - safeWidth)}px`;
   el.style.top = `${marginY + Math.random() * Math.max(40, window.innerHeight - marginY * 2)}px`;
   document.body.appendChild(el);
-  setTimeout(() => el.remove(), 1100);
+
+  setTimeout(() => el.remove(), isRare ? 4550 : 1080);
 }
 
+// Tentativo glitch standard (ogni 3.5s)
 setInterval(() => {
   if (isMainAnimationRunning) return;
   if (Math.random() < glitchChance) {
-    spawnSubliminalGlitch();
+    spawnSubliminalGlitch(false);
     glitchChance = 0.01;
   } else {
     glitchChance = Math.min(0.45, glitchChance + 0.02);
   }
 }, 3500);
+
+// Tentativo glitch raro "sei la mia principessa" (ogni 3s, probabilità fissa 0.5%)
+setInterval(() => {
+  if (isMainAnimationRunning) return;
+  if (Math.random() < 0.005) {
+    spawnSubliminalGlitch(true);
+  }
+}, 3000);
 
 function createBackgroundStars() {
   const starColors = ["#ffffff", "#5cc4ff", "#bae6fd", "#94a3b8"];
